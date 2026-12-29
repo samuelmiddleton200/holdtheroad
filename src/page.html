@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hold the Road</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Hold the Road">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#23291b">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root{--ink:#f3efdc;--dim:#b8bc9a;--bg:#23291b;--card:#343c27;--card2:#424c31;--gold:#f2c14b}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:14px;touch-action:manipulation}
+#app{position:fixed;left:0;top:0;width:100vw;height:100vh;display:flex;flex-direction:column;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}
+#app.rot{transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--b:env(safe-area-inset-left);--t:env(safe-area-inset-right)}
+button{font:inherit;color:inherit;border:0;border-radius:8px;background:var(--card2);touch-action:manipulation;cursor:pointer}
+button:active{filter:brightness(1.2)}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+#gl,#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 6px);display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+#hud span{background:rgba(35,41,27,.82);border-radius:8px;height:36px;line-height:36px;padding:0 11px}
+#cash{color:var(--gold)}
+#hud button{width:40px;height:36px;background:rgba(35,41,27,.82)}
+#bar{display:flex;gap:6px;height:calc(68px + min(var(--b),12px));padding:6px calc(var(--r) + 8px) calc(6px + min(var(--b),12px)) calc(var(--l) + 8px)}
+#panel{flex:1;min-width:0;display:flex;gap:6px}
+#speed{width:44px;font-size:17px;font-weight:700}
+#go{width:128px;background:var(--gold);color:#2a2108;font-size:17px;font-weight:800;line-height:1.1}
+#go small{display:block;font-size:11.5px;font-weight:600}
+.unit{flex:1;min-width:0;background:var(--card);display:flex;align-items:center;justify-content:center;gap:3px;padding:2px;font-weight:600;font-size:14px;text-align:left;line-height:1.15}
+.unit img{width:46px;height:46px}.unit b{display:block;color:var(--gold);font-size:15px}
+.no{opacity:.42}
+.info{flex:1.4;min-width:0;padding:0 6px;line-height:1.2;font-size:13px;color:var(--dim);align-self:center;max-height:56px;overflow:hidden}
+.info h3{font-size:16px;color:var(--ink);line-height:1.15}
+.opt{flex:1;min-width:0;padding:4px 6px;font-size:12.5px;line-height:1.2;font-weight:500}
+.opt.sm{flex:none;width:112px}
+.opt strong{display:block;font-size:14.5px}.opt b{color:var(--gold)}
+.sell{width:56px;background:var(--card);font-size:13px;line-height:1.2}
+#ov{position:absolute;inset:0;background:rgba(20,24,14,.86);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--t) + 16px) calc(var(--r) + 18px) calc(var(--b) + 14px) calc(var(--l) + 18px)}
+.menu #ov{display:block}.menu #hud,.menu #bar{visibility:hidden}
+.box{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.box h1{font-size:36px;line-height:1;font-weight:800;margin-bottom:8px}
+.box p{color:var(--dim);line-height:1.35;margin-bottom:14px;font-size:15px}
+.big{display:block;width:100%;min-height:50px;background:var(--gold);color:#2a2108;font-weight:800;font-size:19px;margin-bottom:8px}
+.big.alt{background:var(--card2);color:var(--ink);font-size:16px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px;font-size:17px;font-weight:700}.mh span:last-child{color:var(--gold)}
+.perk{display:flex;width:100%;text-align:left;align-items:center;gap:10px;background:var(--card);padding:6px 12px;margin-bottom:6px;min-height:52px}
+.perk div{flex:1;font-size:13px;color:var(--dim);line-height:1.25}.perk strong{display:block;color:var(--ink);font-size:15px}.perk b{color:var(--gold);font-size:16px;white-space:nowrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:var(--bg);color:var(--dim);font-size:18px;z-index:2}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage"><canvas id="gl"></canvas><canvas id="cv"></canvas>
+  <div id="hud"><span id="wave"></span><span id="cash"></span><button id="snd" aria-label="Sound">🔊</button><button id="menu" aria-label="Menu">☰</button></div></div>
+ <div id="bar"><div id="panel"></div><button id="speed">1×</button><button id="go"></button></div>
+ <div id="ov"></div>
+</div>
+<div id="load">Building the battlefield…</div>
+<script>/*JS*/</script>
+</body>
+</html>
