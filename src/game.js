@@ -28,19 +28,25 @@ const PERK={cash:{n:'War chest',d:'+$40 starting cash'},dmg:{n:'Better ammo',d:'
 const PCOST=[6,12,20,32,48],WIN=100,SUP=[0,10,22,36,52,70],SUPC=[110,175,275,425,600];
 const BUD=[8,10,13,16,20,25,30,37,46,56,65,74,86,97,110,124,141,157,172,184,196,207,220,237,259,286,318,351,385,417,447,477,509,546,591,642,699,760,823,886,948,1011,1073,1134,1198,1267,1344,1430,1525,1630,1745,1864,1991,2123,2259,2400,2545,2695,2848,3006,3169,3338,3514,3696,3893,4096,4315,4544,4786,5043,5308,5581,5860,6141,6428,6723,7031,7353,7685,8031,8387,8755,9134,9525,9932,10351,10775,11197,11600,11987,12346,12691,13029,13361,13695,14043,14394,14759,15132,15509,15901,16302,16713,17134,17571,18013,18465,18934,19409,19901,20399,20915,21444,21986,22541,23110,23692,24288,24899,25524,26173,26829,27510,28198,28912,29643,30392,31159,31944,32749,33573,34416,35291,36176,37094,38022,38985,39971,40980,42014,43073,44158,45268,46406,47585,48778,50014,51266,52562,53890,55251,56643,58070,59531,61044,62577,64146,65771,67436,69141,70868,72656,74487,76382,78303,80270,82306,84369,86505,88692,90932,93226,95575,97981,100445,102969,105579,108226,110964,113768,116640,119581,122594,125679,128869,132105,135451,138845,142354,145948,149629,153398,157259,161249,165299,169484,173732,178121,182617,187221],budget=w=>w<=200?BUD[w-1]:Math.round(BUD[199]*Math.pow(1.03,w-200));
 const income=w=>Math.round(60+2.2*w);
-const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40},CAP={grunt:70,runner:50,truck:24,heli:16,tank:30,heavy:20,boss:18};
-const MIX=[{boss:.5,heavy:.2,runner:.3},{grunt:1},{runner:.7,grunt:.3},{truck:.6,grunt:.4},{heli:.45,grunt:.3,runner:.25},{tank:.6,grunt:.4},{truck:.4,runner:.3,grunt:.3},{grunt:.6,runner:.4},{heli:.35,tank:.35,grunt:.3},{heavy:.45,tank:.3,truck:.25}];
+const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40},CAP={grunt:130,runner:110,truck:45,heli:30,tank:45,heavy:30,boss:19};
+// opening rounds, plus the first look at each new troop (that troop and a few reds, nothing else)
+const SET={1:{grunt:8},2:{grunt:11},3:{runner:4,grunt:4},4:{grunt:16},5:{runner:9},6:{truck:2,grunt:6},7:{grunt:22,runner:4},8:{truck:4},9:{runner:16,grunt:8},10:{heli:2,grunt:12},11:{grunt:42},12:{truck:7,runner:6},13:{heli:4},14:{runner:34},15:{tank:2,grunt:15},16:{truck:12,grunt:20},17:{tank:5},28:{heavy:4,grunt:30},29:{runner:60,heli:8},30:{heavy:9},40:{boss:4,grunt:40},41:{truck:32,runner:30},42:{boss:9}};
+const REC=[{grunt:1},{grunt:6,truck:1},{grunt:2,runner:4,heli:1},{runner:1},{truck:1},{heli:1},{tank:1,grunt:5},{tank:1},{heavy:1,runner:6},{heavy:1,tank:2},{boss:1,grunt:9},{boss:1,heavy:2},{heli:1,truck:2},{heli:1,tank:1},{boss:1,heli:2,runner:6},{truck:2,runner:5},{heavy:1,heli:2},{boss:1},{grunt:8,heavy:1},{tank:2,truck:3,grunt:7},{heavy:1},{runner:3,grunt:4},{boss:1,truck:5},{tank:1,runner:5}];
 const memo={};let RSEED=1;
-// rounds 1 to 100 are always the same; after that each run rolls its own
-function waveOf(w){const id=w>100?w+'/'+RSEED:w;if(memo[id])return memo[id];const S=budget(w),C=S<400?S:Math.round(Math.min(1000,400*Math.pow(S/400,.25))),K=Object.keys(E),n={};let left=C,m=MIX[w%10];
- if(w>100){let q=(w*7919+RSEED*104729)%2147483647;const rn=()=>(q=q*16807%2147483647)/2147483647;rn();rn();m={};let t=0;for(const k of K){const v=rn()<.45?rn():0;if(v){m[k]=v;t+=v}}if(!t)m={tank:1};else for(const k in m)m[k]/=t}
- const add=(k,c)=>{c=Math.min(Math.floor(c),CAP[k]-(n[k]||0),Math.floor(left/E[k].score));if(w>=FROM[k]&&c>0){n[k]=(n[k]||0)+c;left-=c*E[k].score}};
- for(const k of K)if(w===FROM[k]&&w>1)add(k,1);
- for(const k in m)add(k,Math.max(m[k]*C/E[k].score,0));
- for(let g=0;g<200&&left>0;g++){const b=left;for(const k in m)add(k,Math.max(1,m[k]*left/E[k].score/2));if(b===left)break}
- for(let g=0;g<200&&left>0;g++){const b=left;for(const k of['grunt','runner','truck','tank','heavy','boss'])add(k,k==='grunt'?6:k==='runner'?3:1);if(b===left)break}
- let tot=0;for(const k in n)tot+=n[k]*E[k].score;
- const at={grunt:0,runner:2,truck:3,heli:4,tank:1,heavy:2,boss:3},o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'?.9:2.4,(9+Math.min(9,w*.2))/n[k]),at:at[k]}));o.hp=Math.max(1,S/tot);o.tot=tot;return memo[id]=o}
+const units=n=>Object.values(n).reduce((a,b)=>a+b,0),pts=n=>Object.keys(n).reduce((a,k)=>a+n[k]*E[k].score,0),main=n=>Object.keys(n).sort((a,b)=>n[b]*E[b].score-n[a]*E[a].score)[0];
+function pickRound(w){const S=budget(w),base=S<300?S:Math.min(900,300*Math.pow(S/300,.33));
+ if(SET[w])return SET[w];
+ let q=(w*7919+(w>100?RSEED:77)*104729)%2147483647;const rn=()=>(q=q*48271%2147483647)/2147483647;rn();rn();
+ const past=[1,2,3,4,5,6].map(d=>w-d>0?waveOf(w-d):null).filter(Boolean),p=past[0].n;let best=null,bv=-1e9;
+ REC.forEach((rc,id)=>{if(Object.keys(rc).some(k=>w<FROM[k]))return;const n={},k=base*(.45+rn()*.8)/pts(rc);let u=Math.min(k,120/units(rc));for(const t in rc)u=Math.min(u,CAP[t]/rc[t]);for(const t in rc)n[t]=Math.max(1,Math.round(rc[t]*u));
+  const U=units(n),pu=units(p),gap=Math.abs(Math.log(U/pu)),mult=S/pts(n);let v=rn()*1.4+Math.min(1.1,gap)*2;
+  if(main(n)===main(p))v-=3;for(const t in n)if(p[t])v-=.5;past.forEach((o,i)=>{if(o.id===id)v-=6-i*.6});
+  const bm=Math.max(1,S/base);if(mult>bm*3.2)v-=4*Math.log(mult/bm/3.2)+1;if(mult<.9)v-=3;if(v>bv){bv=v;best=n;best_id=id}});
+ pickRound.id=best_id;return best}
+let best_id=-1;
+function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];pickRound.id=-1;const n=pickRound(w),id=pickRound.id,S=budget(w)*(w===FROM[Object.keys(n)[0]]&&w>1?.75:1),K=Object.keys(E),tot=pts(n),U=units(n);
+ const len=Math.min(19,6+U*.13+Math.min(5,w*.1)),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5},one=Object.keys(n).length===1;
+ const o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/n[k]),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=Math.max(1,S/tot);o.tot=tot;return memo[key]=o}
 /* ---------- state ---------- */
 const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
