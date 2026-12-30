@@ -5,49 +5,54 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:60,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.',ev:['SEAL Team','6 elite soldiers instead of 4',s=>{s.rate=6;s.mag=45}]},
- mg:{n:'.50 Cal',size:2,cost:130,dmg:5,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.',ev:['Minigun','Fires 50% faster, bigger magazine',s=>{s.rate=12;s.mag=150}]},
+ rifle:{n:'Rifle Squad',size:1,cost:70,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.',ev:['SEAL Team','6 elite soldiers instead of 4',s=>{s.rate=6;s.mag=45}]},
+ mg:{n:'.50 Cal',size:2,cost:150,dmg:5,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.',ev:['Minigun','Fires 50% faster, bigger magazine',s=>{s.rate=12;s.mag=150}]},
  mortar:{n:'Mortar',size:2,cost:175,dmg:60,rate:.5,mag:6,rel:4,yd:70,arc:1,splash:34,desc:'Drops shells on groups. No air.',ev:['Auto-Mortar','9 shells in the time of 6',s=>{s.rate=.75;s.mag=9}]},
- sniper:{n:'Sniper',size:2,cost:225,dmg:60,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.',ev:['Railgun','Goes through and hits a second enemy',s=>{s.rail=1}]},
+ sniper:{n:'Sniper',size:2,cost:275,dmg:60,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.',ev:['Railgun','Goes through and hits a second enemy',s=>{s.rail=1}]},
  gren:{n:'Grenadier',size:2,cost:250,dmg:22,rate:3,mag:32,rel:6,yd:50,splash:20,desc:'Automatic grenades. No air.',ev:['Grenade Turret','Belt-fed, faster reload',s=>{s.rate=4.5;s.rel=4}]},
- jav:{n:'Javelin',size:2,cost:250,dmg:300,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for armor and choppers.',ev:['Missile Turret','Loads itself, reload drops to 5 sec',s=>{s.rel=5}]},
+ jav:{n:'Javelin',size:2,cost:300,dmg:300,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for armor and choppers.',ev:['Missile Turret','Loads itself, reload drops to 5 sec',s=>{s.rel=5}]},
  how:{n:'Howitzer',size:3,cost:300,dmg:300,rate:1,mag:1,rel:6,yd:100,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything. No air.',ev:['Cluster Cannon','Each shell splits into 3 blasts',s=>{s.dmg*=.5;s.split=3}]},
- gat:{n:'Gatling',size:3,cost:450,dmg:8,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,airf:1,desc:'Shreds choppers first, then everything.',ev:['Laser Cannon','Nonstop beam, never reloads',s=>{s.dmg*=171/200;s.rel=0;s.laser=1}]},
+ gat:{n:'Gatling',size:3,cost:400,dmg:8,rate:25,mag:200,rel:6,yd:60,air:1,aonly:1,pierce:1,airf:1,desc:'Shreds choppers. Can’t hit the ground.',ev:['Laser Cannon','Nonstop beam, never reloads',s=>{s.dmg*=171/200;s.rel=0;s.laser=1}]},
  tank:{n:'Abrams',size:4,cost:600,dmg:600,rate:1,mag:1,rel:2.5,yd:80,pierce:1,splash:22,big:1,desc:'Parked on the wall. No air.',ev:['Fortress Tank','Roof gunner handles foot soldiers',s=>{s.x2={dmg:10.6*1.38,every:.125,foot:1}}]},
- drone:{n:'Drones',size:2,cost:625,dmg:200,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.',ev:['Drone Swarm','6 drones, launching faster',s=>{s.rate=1.5;s.mag=6}]},
+ drone:{n:'Drones',size:2,cost:750,dmg:200,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.',ev:['Drone Swarm','6 drones, launching faster',s=>{s.rate=1.5;s.mag=6}]},
  himars:{n:'HIMARS',size:4,cost:825,dmg:500,rate:1.5,mag:6,rel:10,yd:100,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field. No air.',ev:['Cruise Missiles','One 4,500-damage missile at a time',s=>{s.dmg*=9;s.rate=1;s.mag=1;s.rel=13;s.splash=98}]},
- heli:{n:'Apache',size:4,cost:975,dmg:40,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.',ev:['AC-130','Circles the field with a huge cannon',s=>{s.x2={dmg:800*1.38,every:5}}]}
+ heli:{n:'Apache',size:4,cost:1175,dmg:40,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.',ev:['AC-130','Circles the field with a huge cannon',s=>{s.x2={dmg:800*1.38,every:5}}]}
 };
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
 // yd/sec, health, damage per second at the wall. Score = health x speed x sqrt(damage), with one red troop = 1
-const EN={grunt:['red troops',10,3.6,1.5,2],runner:['yellow bombers',14,6.8,4,3],truck:['troop trucks',110,8.3,4,9],heli:['choppers',160,15,7,18],tank:['tanks',900,2.8,14,30],heavy:['heavy tanks',4000,2.4,25,65],boss:['war machines',18000,2,45,170]};
+const EN={grunt:['red troops',3.6,1.5,1],runner:['yellow bombers',6.8,4,2],truck:['troop trucks',7,4,8],heli:['choppers',12,7,15],tank:['tanks',2.8,9,25],heavy:['heavy tanks',2,14,35],boss:['war machines',1.8,20,50]};
 const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:28},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2}};
-const E={},rawS=a=>a[1]*a[2]*Math.sqrt(a[3]);for(const k in EN){const a=EN[k],x=EX[k];E[k]={n:a[0],hp:a[1],sp:a[2]*YD,ar:0,pay:a[4],dmg:x.boom||a[3]*x.cd,score:Math.round(rawS(a)/rawS(EN.grunt)*10)/10+(k==='truck'?4:0),...x}}
+const E={},UNIT=10*3.6*Math.sqrt(1.5);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:Math.round((sc-(k==='truck'?2:0))*UNIT/(v*Math.sqrt(d))),sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
 const PERK={cash:{n:'War chest',d:'+$40 starting cash'},dmg:{n:'Better ammo',d:'+8% damage for everyone'},pay:{n:'Hazard pay',d:'+6% cash from kills'},life:{n:'Thicker walls',d:'+12% wall health'}};
-const PCOST=[6,12,20,32,48],WIN=30,SUP=[0,30,70,125,195,280],SUPC=[110,175,275,425,600];
-const budget=w=>Math.round(12*Math.pow((w+3)/4,3.9));
-const FROM={grunt:1,runner:3,truck:5,heli:8,tank:11,heavy:18,boss:25},CAP={grunt:60,runner:30,truck:16,heli:14,tank:26,heavy:12,boss:9};
-// what each kind of round leans on; whatever is left over goes to the biggest thing that fits
-const MIX=[{runner:.25,truck:.3,tank:.3},{grunt:.6,runner:.4},{truck:.35,tank:.45,heavy:.2},{heli:.55,runner:.2}];
-function waveOf(w){let left=budget(w);const n={},ok=k=>w>=FROM[k],add=(k,c)=>{c=Math.min(Math.floor(c),CAP[k]-(n[k]||0),Math.floor(left/E[k].score));if(c>0){n[k]=(n[k]||0)+c;left-=c*E[k].score}};
- const B=left;if(w%5===0&&ok('boss'))add('boss',Math.max(1,B*.5/E.boss.score));if(w===FROM.heli||w===FROM.tank||w===FROM.heavy)for(const k of['heli','tank','heavy'])if(w===FROM[k])add(k,1);
- const m=MIX[w%4];for(const k in m)if(ok(k))add(k,B*m[k]/E[k].score);
- add('grunt',Math.min(14+w,left*.5));for(const k of['boss','heavy','tank','heli','truck','runner','grunt'])if(ok(k)&&!(k==='heli'&&w%4!==3&&w%4!==0))add(k,1e9);
- for(const k of['truck','runner','grunt'])if(ok(k)){const c=CAP[k];CAP[k]=99;add(k,1e9);CAP[k]=c}
- const at={grunt:0,runner:2,truck:3,heli:4,tank:1,heavy:2,boss:3};return Object.keys(E).filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'?.9:2.4,(9+Math.min(9,w*.4))/n[k]),at:at[k]}))}
+const PCOST=[6,12,20,32,48],WIN=100,SUP=[0,10,22,36,52,70],SUPC=[110,175,275,425,600];
+const BUD=[8,10,13,16,20,25,30,37,46,56,65,74,86,97,110,124,141,157,172,184,196,207,220,237,259,286,318,351,385,417,447,477,509,546,591,642,699,760,823,886,948,1011,1073,1134,1198,1267,1344,1430,1525,1630,1745,1864,1991,2123,2259,2400,2545,2695,2848,3006,3169,3338,3514,3696,3893,4096,4315,4544,4786,5043,5308,5581,5860,6141,6428,6723,7031,7353,7685,8031,8387,8755,9134,9525,9932,10351,10775,11197,11600,11987,12346,12691,13029,13361,13695,14043,14394,14759,15132,15509,15901,16302,16713,17134,17571,18013,18465,18934,19409,19901,20399,20915,21444,21986,22541,23110,23692,24288,24899,25524,26173,26829,27510,28198,28912,29643,30392,31159,31944,32749,33573,34416,35291,36176,37094,38022,38985,39971,40980,42014,43073,44158,45268,46406,47585,48778,50014,51266,52562,53890,55251,56643,58070,59531,61044,62577,64146,65771,67436,69141,70868,72656,74487,76382,78303,80270,82306,84369,86505,88692,90932,93226,95575,97981,100445,102969,105579,108226,110964,113768,116640,119581,122594,125679,128869,132105,135451,138845,142354,145948,149629,153398,157259,161249,165299,169484,173732,178121,182617,187221],budget=w=>w<=200?BUD[w-1]:Math.round(BUD[199]*Math.pow(1.03,w-200));
+const income=w=>Math.round(60+2.2*w);
+const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40},CAP={grunt:70,runner:50,truck:24,heli:16,tank:30,heavy:20,boss:18};
+const MIX=[{boss:.5,heavy:.2,runner:.3},{grunt:1},{runner:.7,grunt:.3},{truck:.6,grunt:.4},{heli:.45,grunt:.3,runner:.25},{tank:.6,grunt:.4},{truck:.4,runner:.3,grunt:.3},{grunt:.6,runner:.4},{heli:.35,tank:.35,grunt:.3},{heavy:.45,tank:.3,truck:.25}];
+const memo={};let RSEED=1;
+// rounds 1 to 100 are always the same; after that each run rolls its own
+function waveOf(w){const id=w>100?w+'/'+RSEED:w;if(memo[id])return memo[id];const S=budget(w),C=S<400?S:Math.round(Math.min(1000,400*Math.pow(S/400,.25))),K=Object.keys(E),n={};let left=C,m=MIX[w%10];
+ if(w>100){let q=(w*7919+RSEED*104729)%2147483647;const rn=()=>(q=q*16807%2147483647)/2147483647;rn();rn();m={};let t=0;for(const k of K){const v=rn()<.45?rn():0;if(v){m[k]=v;t+=v}}if(!t)m={tank:1};else for(const k in m)m[k]/=t}
+ const add=(k,c)=>{c=Math.min(Math.floor(c),CAP[k]-(n[k]||0),Math.floor(left/E[k].score));if(w>=FROM[k]&&c>0){n[k]=(n[k]||0)+c;left-=c*E[k].score}};
+ for(const k of K)if(w===FROM[k]&&w>1)add(k,1);
+ for(const k in m)add(k,Math.max(m[k]*C/E[k].score,0));
+ for(let g=0;g<200&&left>0;g++){const b=left;for(const k in m)add(k,Math.max(1,m[k]*left/E[k].score/2));if(b===left)break}
+ for(let g=0;g<200&&left>0;g++){const b=left;for(const k of['grunt','runner','truck','tank','heavy','boss'])add(k,k==='grunt'?6:k==='runner'?3:1);if(b===left)break}
+ let tot=0;for(const k in n)tot+=n[k]*E[k].score;
+ const at={grunt:0,runner:2,truck:3,heli:4,tank:1,heavy:2,boss:3},o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'?.9:2.4,(9+Math.min(9,w*.2))/n[k]),at:at[k]}));o.hp=Math.max(1,S/tot);o.tot=tot;return memo[id]=o}
 /* ---------- state ---------- */
-const KEY='holdtheroad4';
+const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
 let parts=[],tracers=[],pops=[],shells=[],fires=[],falls=[],flash={x:0,y:0,i:0},shake=0,snap=null;
-try{const s=JSON.parse(localStorage.getItem(KEY)),o=JSON.parse(localStorage.getItem('holdtheroad3')||localStorage.getItem('holdtheroad2')||localStorage.getItem('holdtheroad1'));if(s&&s.meta){meta=Object.assign(meta,s.meta);snap=s.run}else if(o&&o.meta){meta=Object.assign(meta,o.meta,{best:0,won:0})}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)),o=JSON.parse(localStorage.getItem('holdtheroad4')||localStorage.getItem('holdtheroad3')||localStorage.getItem('holdtheroad2')||localStorage.getItem('holdtheroad1'));if(s&&s.meta){meta=Object.assign(meta,s.meta);snap=s.run}else if(o&&o.meta){meta=Object.assign(meta,o.meta,{best:0,won:0})}}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify({meta,run:snap}))}catch(e){}}
 const wmax=l=>Math.round(WHP[l]*(1+meta.perk.life*.12));
-function takeSnap(){snap={wave:G.wave,cash:G.cash,kills:G.kills,won:G.won,sup:G.sup,w:G.w.map(w=>w&&[w.lv,w.hp]),tw:G.tw.map(t=>[t.wall,t.cell,t.type,t.lv,t.br,t.spent])};store()}
+function takeSnap(){snap={seed:RSEED,wave:G.wave,cash:G.cash,kills:G.kills,won:G.won,sup:G.sup,w:G.w.map(w=>w&&[w.lv,w.hp]),tw:G.tw.map(t=>[t.wall,t.cell,t.type,t.lv,t.br,t.spent])};store()}
 function mk(wall,cell,type,lv,br,spent){return{wall,cell,type,size:T[type].size,lv,br,spent,x:WALLX[wall]-2,y:(cell+T[type].size/2)*CW,cd:R(0,.4),ang:0,rec:0,s:null,ph:R(0,6)}}
 const takenBy=(w,c)=>G.tw.find(t=>t.wall===w&&c>=t.cell&&c<t.cell+t.size);
 function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(let k=a;k<a+n;k++)if(takenBy(w,k))ok=0;const d=Math.abs(a+(n-1)/2-c);if(ok&&d<bd){bd=d;b=a}}return b}
-function newRun(f){G={next:-1,wave:0,cash:300+meta.perk.cash*40,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
+function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*40,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:w[1],fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
 function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4)b.ev[2](s);s.n=Math.max(1,Math.ceil(s.rate/9));return s}
@@ -65,14 +70,14 @@ function upWall(){const l=G.w[0].lv;if(l>2||!pay(WUP[l]))return;G.w.forEach((w,i
 function repair(l){let any=0;for(const i of l){let c=repCost(i);if(!c)continue;const w=G.w[i];if(c>G.cash){const f=G.cash/c;w.hp+=(wmax(w.lv)-w.hp)*f;G.cash=0}else{G.cash-=c;w.hp=wmax(w.lv)}any=1}snd(any?'build':'no');save();ui()}
 function supply(){if(G.sup>4||!pay(SUPC[G.sup]))return;G.sup++;snd('up');pop(30,H*.8,'Supply line '+G.sup,24);save();ui()}
 function nextWave(){if(G.over)return;takeSnap();G.wave++;G.next=-1;const w=G.wave;let n=0;
- for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+g.at+i*g.gap,w});n++}G.live[w]=n;pop(0,0,(w>=25&&w%5===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
-function spawn(q,x,y){const e=E[q.t],hp=e.hp,veh=e.r>9&&!e.air,ln=Math.floor(R(0,3));
- const o={k:q.t,e,w:q.w,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?[.22,.5,.78][ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
+ for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+g.at+i*g.gap,w,pv:income(w)*.5*E[g.t].score/waveOf(w).tot});n++}G.live[w]=n;pop(0,0,(w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
+function spawn(q,x,y){const e=E[q.t],hp=e.hp*waveOf(q.w).hp,veh=e.r>9&&!e.air,ln=Math.floor(R(0,3));
+ const o={k:q.t,e,w:q.w,pv:q.pv||0,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?[.22,.5,.78][ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
 function gone(e){G.live[e.w]--;if(G.live[e.w]<=0){delete G.live[e.w];cleared(e.w)}}
-function cleared(w){if(G.over)return;let c=45+w*5+SUP[G.sup];for(const t of G.tw)c+=t.s.inc||0;G.cash+=c;pop(0,0,'+$'+c+' wave pay',0,1);snd('cash');for(const q of G.w)if(q)q.hp=Math.min(wmax(q.lv),q.hp+wmax(q.lv)*.08);
+function cleared(w){if(G.over)return;let c=Math.round(income(w)*.5)+SUP[G.sup];for(const t of G.tw)c+=t.s.inc||0;G.cash+=c;pop(0,0,'+$'+c+' wave pay',0,1);snd('cash');for(const q of G.w)if(q)q.hp=Math.min(wmax(q.lv),q.hp+wmax(q.lv)*.08);
  if(w===WIN&&!G.won){G.won=1;return end(true)}save();ui()}
 function kill(e,t,free){if(e.dead)return;e.dead=1;e.ft=e.ft0=e.e.r<9?1.5:e.k==='heli'?.8:3;e.fl=0;const air=e.e.air;
- if(!free){G.kills++;const p=Math.round(e.e.pay*(1+meta.perk.pay*.06)*(t&&t.s.bounty||1));G.cash+=p;pop(e.x,e.y,'+$'+p,air?view.HA+10:22)}
+ if(!free){G.kills++;const p=e.pv*(1+meta.perk.pay*.06);G.cash+=p;if(p>=1)pop(e.x,e.y,'+$'+Math.round(p),air?view.HA+10:22)}
  if(!free||e.e.r>9)falls.push(e);
  if(e.e.r>9){boom(e.x,e.y,e.k==='boss'?70:32,air?view.HA:6);if(!air)view.scorch(e.x,e.y,e.e.r*1.3);snd('boom');shake=Math.max(shake,e.k==='boss'?12:3)}
  else for(let i=0;i<3;i++)puff(e.x+R(-4,4),e.y+R(-4,4),2,{r:4,r2:13,l:.7,c:'#a08a68',a:.45,vh:7});gone(e)}
@@ -92,7 +97,7 @@ function update(dt){G_t+=dt;
   if(go){const v=e.e.sp*(e.slow>0?.6:1)*dt;e.x-=v;e.d+=v;if(e.e.r<9){const s=Math.sin(e.d*.05+e.ph)*.22;e.y=Math.min(H-14,Math.max(14,e.y+s*v));e.a=Math.PI-s*.8}}
   if(dist>e.stop+(e.ln>=0?75:4))continue;
   if(e.k==='runner'){if(dist<=e.stop+1){boom(e.x-3,e.y,26,8);snd('boom');shake=Math.max(shake,3);hitWall(i,e.e.dmg);kill(e,null,1)}continue}
-  if(e.k==='truck'&&!e.un&&!go){e.un=1;const n=4;G.live[e.w]+=n;for(let k=0;k<n;k++)spawn({t:'grunt',w:e.w},e.x+R(8,24),Math.max(14,Math.min(H-14,e.y+(k%2?1:-1)*R(12,24))));dust(e.x+10,e.y,3)}
+  if(e.k==='truck'&&!e.un&&!go){e.un=1;const n=2;G.live[e.w]+=n;for(let k=0;k<n;k++)spawn({t:'grunt',w:e.w},e.x+R(8,24),Math.max(14,Math.min(H-14,e.y+(k%2?1:-1)*R(12,24))));dust(e.x+10,e.y,3)}
   e.acd-=dt;if(e.acd<=0&&e.x<W-8){e.acd+=e.e.cd*R(.85,1.15);const big=e.k==='tank'||e.k==='heavy'||e.k==='boss',h0=e.e.air?view.HA-4:big?(e.k==='boss'?35:23):11,ml=big?(e.k==='boss'?61:38):e.e.air?27:10,ty=e.y+R(-16,16),hh=R(8,WH);
    tracers.push({x:e.x-ml,y:e.y,h:h0,X:wx,Y:ty,H:hh,l:big?.12:.07,w:big?3:1.1});puff(e.x-ml,e.y,h0,{r:big?30:9,r2:big?42:12,l:.08,c:'#ffb95a',a:1,add:1});
    if(big){boom(wx,ty,e.k==='boss'?34:20,hh);snd('thump')}else if(Math.random()<.5)puff(wx,ty,hh,{r:3,r2:11,l:.5,c:'#b8a888',a:.5,vh:5});snd(big?'boom':'rifle');hitWall(i,e.e.dmg)}
@@ -105,7 +110,7 @@ function update(dt){G_t+=dt;
   const plane=t.type==='heli'&&t.lv===4;
   if(plane){const a=time*.4+t.ph;t.hx=W*.54+Math.cos(a)*150;t.hy=H*.42+Math.sin(a)*100;t.hd=Math.atan2(Math.cos(a)*100,-Math.sin(a)*150)}else if(t.type==='heli'){t.hx=t.x+8+Math.sin(time*.9+t.ph)*6;t.hy=t.y+Math.cos(time*.7+t.ph)*8}
   let best=null,bv=-1e9,foot=null,fv=-1e9,sec=null,sv=-1;
-  for(const e of G.en){if(e.dead||(e.e.air&&!s.air)||e.x>W+6)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d>s.range+e.e.r)continue;
+  for(const e of G.en){if(e.dead||(e.e.air&&!s.air)||(!e.e.air&&T[t.type].aonly)||e.x>W+6)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d>s.range+e.e.r)continue;
    const near=-e.x-Math.abs(e.y-t.y)*.3,v=t.type==='sniper'?e.hp:T[t.type].big?near+(e.e.r>9?1e4:0):T[t.type].airf?near+(e.e.air?1e4:0):t.type==='mg'||t.type==='rifle'?near-(e.e.ar?1e4:0):near;
    if(v>bv){bv=v;best=e}if(s.x2){if(e.e.r<9&&near>fv){fv=near;foot=e}if(e.hp>sv){sv=e.hp;sec=e}}}
   const mz=MZ[t.type],bx=t.hx||t.x,by=t.hy||t.y,h=plane?HOV+70:WH+mz[1];
@@ -180,7 +185,7 @@ function ui(){sig='';hud()}
 function btn(cls,html,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
 function info(h,t){const d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+h+'</h3>'+t;return d}
 const no=c=>G.cash<c?' no':'';
-function stats(k,name,s){const b=T[k],cl=x=>Math.max(1,Math.min(10,Math.round(x)));side(name,[['Damage',cl(1+1.18*Math.log2(s.dmg/3))],['Range',cl(s.range/YD/10)],['Fire rate',cl(2+2.4*Math.log2(s.rate))],['Cooldown',cl(s.rel),1],['Space',[0,1,4,7,10][b.size],1]],b.air?'Ground + air':'Ground only')}
+function stats(k,name,s){const b=T[k],cl=x=>Math.max(1,Math.min(10,Math.round(x)));side(name,[['Damage',cl(1+1.18*Math.log2(s.dmg/3))],['Range',cl(s.range/YD/10)],['Fire rate',cl(2+2.4*Math.log2(s.rate))],['Cooldown',cl(s.rel),1],['Space',[0,1,4,7,10][b.size],1]],b.aonly?'Air only':b.air?'Ground + air':'Ground only')}
 function side(name,rows,hits){$('side').innerHTML='<h3>'+name+'</h3><p>Hits <b>'+hits+'</b></p>'+rows.map(([l,n,bad])=>{const h=Math.round((bad?10-n:n-1)/9*120);return '<div class="sr"><span>'+l+'</span><div class="sl" style="--c:hsl('+h+' 78% 48%)">'+Array.from({length:10},(_,i)=>'<i'+(i<n?' class="f"':'')+'></i>').join('')+'</div><b>'+n+'</b></div>'}).join('');$('side').style.display='block'}
 let lastPick='rifle';
 function panel(){$('side').style.display='none';$('buy').style.display='none';const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
@@ -193,7 +198,7 @@ function panel(){$('side').style.display='none';$('buy').style.display='none';co
   P.append(btn('sell','Sell<small>+$'+sellFor(t)+'</small>',()=>sell(t)));return}
  if(sel&&sel.wall!=null){const i=sel.wall,w=G.w[i];if(!w){P.append(info(WNAME[i],'12 more spaces for troops, closer to the fight. The enemy has to break it first.'),btn('opt'+no(WCOST[i]),'<strong>Build wall <b>$'+WCOST[i]+'</b></strong>'+wmax(G.w[0].lv)+' health',()=>buildWall(i)));return}
   P.append(info(WNAME[i],WLN[w.lv]+'<br>'+Math.ceil(w.hp)+' / '+wmax(w.lv)+' health'));if(w.lv<3)P.append(btn('opt'+no(WUP[w.lv]),'<strong>'+WLN[w.lv+1]+' <b>$'+WUP[w.lv]+'</b></strong>'+'All walls: '+wmax(w.lv+1)+' health',()=>upWall()));const c=repCost(i);P.append(btn('opt'+(c?'':' no'),'<strong>Repair <b>'+(c?'$'+c:'')+'</b></strong>'+(c?'Back to full health':'No damage'),()=>repair([i])));return}
- const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next: '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),has('boss')?'The big one. Everything you have, on it.':has('heli')?'Only Ground + air troops can hit choppers.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
+ const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next'+(wv.hp>=1.05?' (health ×'+wv.hp.toFixed(1)+')':'')+': '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),has('boss')?'The big one. Everything you have, on it.':has('heli')?'Choppers! You need something that hits air.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
  const c=repAll();if(c)P.append(btn('opt sm','<strong>Repair <b>$'+c+'</b></strong>All walls',()=>repair([0,1,2])));
  if(G.w[0].lv<3){const l=G.w[0].lv;P.append(btn('opt sm'+no(WUP[l]),'<strong>Walls <b>$'+WUP[l]+'</b></strong>'+WLN[l+1]+', '+wmax(l+1),()=>upWall()))}
  if(G.sup<5)P.append(btn('opt sm'+no(SUPC[G.sup]),'<strong>Supply <b>$'+SUPC[G.sup]+'</b></strong>+$'+SUP[G.sup+1]+' a wave'+(G.sup?', now $'+SUP[G.sup]:''),supply))}
@@ -212,9 +217,9 @@ function show(title,text,btns){paused=true;const o=$('ov'),y=o.scrollTop;o.inner
  b.append(l,r);o.append(b);$('app').classList.add('menu');o.scrollTop=y}
 function play(){$('app').classList.remove('menu');paused=false;restat();ui()}
 function start(){newRun();play()}
-function home(){lastScreen=home;const a=G&&!G.over&&(G.wave>0||G.tw.length);show('Hold the Road','Their army comes from the right. Put your elites on the wall, build up to 3 walls, and don’t let the back one fall. Waves come nonstop. Beat '+WIN+' waves to win.'+(meta.best?' Best so far: wave '+meta.best+'.':''),a?[['Keep playing',play],['Retreat for '+medalsNow()+' medals',()=>end(false,true),1]]:[['Start',start]])}
+function home(){lastScreen=home;const a=G&&!G.over&&(G.wave>0||G.tw.length);show('Hold the Road','Their army comes from the right. Put your elites on the wall, build up to 3 walls, and don’t let the back one fall. Waves come nonstop. Beat 100 waves to win, then keep going forever.'+(meta.best?' Best so far: wave '+meta.best+'.':''),a?[['Keep playing',play],['Retreat for '+medalsNow()+' medals',()=>end(false,true),1]]:[['Start',start]])}
 let end=(win,quit)=>{const w=win?WIN:done();meta.best=Math.max(meta.best,w);
- if(win){meta.won++;meta.medals+=30;takeSnap();snd('up');lastScreen=()=>show('Road held','All '+WIN+' waves beaten, plus 30 medals. Keep going to see how long you last.',[['Keep going',play],['Retreat for '+medalsNow()+' more',()=>end(false,true),1]]);return lastScreen()}
+ if(win){meta.won++;meta.medals+=30;takeSnap();snd('up');lastScreen=()=>show('You beat the game','All 100 waves held, plus 30 medals. From here the waves are random and never end. How far can you get?',[['Keep going',play],['Retreat for '+medalsNow()+' more',()=>end(false,true),1]]);return lastScreen()}
  const got=medalsNow();G.over=1;meta.medals+=got;snap=null;store();lastScreen=()=>show(quit?'Fell back':'Back wall fell','You cleared '+w+' waves and earned '+got+' medals.',[['Go again',start]]);lastScreen()};
 let lt=0;function frame(t){const ms=t-lt,dt=Math.min(.05,ms/1000||0);lt=t;if(!paused&&G){for(let i=0;i<speed&&!paused;i++){time+=dt;update(dt);fx(dt)}hud()}draw(ms);requestAnimationFrame(frame)}
 function boot(){try{view=makeView({HOV,WALLX,canvas:$('gl'),W,H})}catch(e){$('load').textContent='This needs 3D graphics, and they are not available in this viewer. Open it in Safari.';console.error(e);return}
