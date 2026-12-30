@@ -127,7 +127,7 @@ export function towerParts(type,lv){const b=new Mod(),t=new Mod(),E=lv===4,up=lv
  else if(type==='himars'){for(const x of[-9,-3.6,8])for(const z of[-4.6,4.6])wheel(b,x,z,2.2,2.2);b.add(box(26,1.6,8,.4),'#2d3028',[0,4.4,0],[0,0,0],1).add(box(7,7,10,.9),G1,[9.6,8.4,0]).add(box(.4,2.8,8,.2),'#8fb0b8',[13.2,9.8,0],[0,0,0],2).add(box(12,1.4,10,.3),G2,[-5,5.8,0]);for(const z of[-20,20])S(b,{pack:0},-6,z,z>0?.4:-.4);
   const k=new Mod();if(E){k.add(cyl(2.6,2.6,22,18),'#d9dbd2',[2,0,0],[0,0,HP]).add(cyl(.3,2.6,5,18),'#c2452e',[15.4,0,0],[0,0,-HP]).add(box(4,.5,12,.2),'#8d9288',[-6,0,0]).add(box(4,8,.5,.2),'#8d9288',[-6,0,0]).add(box(16,2,6,.4),G2,[-1,-3.4,0])}else{k.add(box(17,6.6,9.6,.5),'#6d7c48',[0,0,0]);for(const y of[-1.6,1.6])for(const z of[-3,0,3])k.add(cyl(1.15,1.15,.6,12),'#1b1d18',[8.6,y,z],[0,0,HP])}t.mod(k,[-4,12.4,0],[0,0,.42])}
  else{b.add(box(27,1.4,56,.6),'#4a4d4c',[0,.7,0]).add(new THREE.TorusGeometry(10.5,.5,4,36),'#f0ead2',[0,1.5,0],[HP,0,0],0,[1,1,.4]);for(const z of[-3.6,3.6])b.add(box(11,.5,1.7,.15),'#f0ead2',[0,1.5,z]);b.add(box(1.7,.5,6,.15),'#f0ead2',[0,1.5,0]);for(let i=0;i<8;i++)for(const e of[-1,1])b.add(box(1.3,.5,3.4,.1),i%2?'#26261f':'#f2c14b',[e*12.6,1.5,-23.5+i*6.7]);barrel(b,-8,22,'#8f3f22',1.4);S(b,{pack:0,h:'#d9742a'},-7,-20,.3,1.4);
-  if(E)t.mod(plane());else{t.mod(heli('#5a6b3e','#36432a'));for(const z of[-10,10])t.add(box(5,2.6,3,.3),'#3b4236',[0,-2.4,z])}}
+  if(E)t.mod(plane(),[0,0,0],[0,0,0],.7);else{t.mod(heli('#5a6b3e','#36432a'));for(const z of[-10,10])t.add(box(5,2.6,3,.3),'#3b4236',[0,-2.4,z])}}
  return{b,t,h:0}}
 /* walls run up the screen; +x faces the enemy */
 export const WH=27;
@@ -170,8 +170,8 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  const X0=-170,X1=W+260,Y0=-260,Y1=H+110,GW=X1-X0,GH=Y1-Y0,HQ=[24,H*.42];
  const TRK=[H*.22,H*.5,H*.78],ty=(k,x)=>TRK[k]+Math.sin(x/85+k*2.1)*5;
  const gw=Math.ceil(GW/3)+2,ghh=Math.ceil(GH/3)+2;
- const rd=(x,y)=>x>WALLX[2]+14?Math.min(Math.abs(y-ty(0,x)),Math.abs(y-ty(1,x)),Math.abs(y-ty(2,x))):99;
- const pd=(x,y)=>{let b=1e9;if(y>-22&&y<H+22)for(const w of WALLX)b=Math.min(b,Math.abs(x-w)-23);return Math.min(b,Math.hypot((x-HQ[0])*1.2,y-HQ[1])-44)};
+ const rd=(x,y)=>x>WALLX[2]+30?Math.min(Math.abs(y-ty(0,x)),Math.abs(y-ty(1,x)),Math.abs(y-ty(2,x))):99;
+ const pd=(x,y)=>{let b=1e9;if(y>-22&&y<H+22)for(const w of WALLX)b=Math.min(b,Math.abs(x-w)-32);return Math.min(b,Math.hypot((x-HQ[0])*1.2,y-HQ[1])-44)};
  const CR=[];for(let i=0;i<900&&CR.length<24;i++){const x=rnd(WALLX[1],X1-30),y=rnd(-40,H+40),s=rnd(8,21);if(pd(x,y)>s*1.3&&CR.every(c=>Math.hypot(c[0]-x,c[1]-y)>(c[2]+s)*1.5))CR.push([x,y,s])}
  const crat=(x,y)=>{let h=0;for(const c of CR){const dx=x-c[0],dy=y-c[1];if(Math.abs(dx)>c[2]*1.7||Math.abs(dy)>c[2]*1.7)continue;const d=Math.hypot(dx,dy)/c[2];if(d<1.7)h+=c[2]*(d<1?-.2*(1-d*d)+.07*d*d:.07*(1-sst(1,1.7,d)))}return h};
  const inF=(x,y)=>sst(WALLX[0]-10,WALLX[2]+60,x)*(1-sst(25,130,Math.max(-y,y-H)));
@@ -190,10 +190,10 @@ export function makeView({HOV,WALLX,canvas,W,H}){
    const a=sst(.36,.62,n1),dry=sst(.5,.72,fbm(x/38+80,y/38+3,3));
    let r=lerp(62,96,a),g=lerp(78,106,a),b=lerp(34,46,a);r=lerp(r,142,dry*.62);g=lerp(g,128,dry*.62);b=lerp(b,72,dry*.62);
    let f=.68+n2*.42+n3*.2;let h=n2*1.2+n3*.55;
-   let q=99,lat=99,al=x;if(x>WALLX[2]+14){for(let z=0;z<3;z++){const v=y-ty(z,x);if(Math.abs(v)<Math.abs(lat))lat=v}q=Math.abs(lat)}
+   let q=99,lat=99,al=x;if(x>WALLX[2]+30){for(let z=0;z<3;z++){const v=y-ty(z,x);if(Math.abs(v)<Math.abs(lat))lat=v}q=Math.abs(lat)}
    const dirt=Math.max((1-sst(12,22,q+(n2-.5)*20+(n4-.5)*6))*.92,dirtAt(x+(n2-.5)*16,y+(n4-.5)*8));
    if(dirt>0){const m=fbm(x/24+3,y/24+70,3);let R=lerp(118,162,m),G=lerp(92,130,m),B=lerp(62,92,m),e=.8+n3*.22+n4*.16;let hd=n4*.8+n3*.5+n2*.8;
-    if(q<30&&x>WALLX[2]+14){const t=Math.min(Math.abs(lat-8.5),Math.abs(lat+8.5)),rut=(1-sst(2.2,5.2,t+(n2-.5)*2.2));const tr=(Math.abs(((al/2.7)%1+1)%1-.5)>.26?1:0)*(t<3.2?1:0)*sst(.3,.55,fbm(al/40,lat/20+50,2));e*=1-rut*.27-tr*.11;hd-=rut*2.6+tr*.8;hd+=(1-sst(0,5,Math.abs(lat)))*.8}
+    if(q<30&&x>WALLX[2]+30){const t=Math.min(Math.abs(lat-8.5),Math.abs(lat+8.5)),rut=(1-sst(2.2,5.2,t+(n2-.5)*2.2));const tr=(Math.abs(((al/2.7)%1+1)%1-.5)>.26?1:0)*(t<3.2?1:0)*sst(.3,.55,fbm(al/40,lat/20+50,2));e*=1-rut*.27-tr*.11;hd-=rut*2.6+tr*.8;hd+=(1-sst(0,5,Math.abs(lat)))*.8}
     if(n3>.86){e*=1.22;hd+=1.6}if(n3<.1)e*=.8;
     r=lerp(r,R,dirt);g=lerp(g,G,dirt);b=lerp(b,B,dirt);f=lerp(f,e,dirt);h=lerp(h,hd,dirt)}
    f*=aoG[gi];d[k*4]=r*f;d[k*4+1]=g*f;d[k*4+2]=b*f;d[k*4+3]=255;hh[k]=h}});
@@ -233,10 +233,10 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  let flag;{const m=new Mod(),c='#8c8a7a';m.add(prism([[-19,0],[19,0],[15.5,19],[-15.5,19]],72,1.4),c,[0,0,0],[0,HP,0]).add(box(64,2.8,31,.8),'#78766a',[0,20,0]).add(box(25,14,4,.5),'#5f5d53',[0,7.4,-17.5]).add(box(19,12.4,4.4,.3),'#17150f',[0,6.2,-18]).add(box(9.2,12,1,.3),'#4e5a35',[-4.8,6,-20.2],[0,.25,0],1);
   for(const s of[-1,1]){m.add(box(13,3.2,2.4,.4),'#15140f',[s*23.6,12,-16.6]).add(box(15,1.4,4,.4),'#6d6b60',[s*23.6,14.6,-17.4]).add(cyl(.45,.45,10,8),GUN,[s*23.6,12,-21],[HP,0,0],1)}
   crate(m,-24,21.4,6,8,'#5b6538',.3);crate(m,-16,21.4,8,6,undefined,-.2);m.add(cyl(6,1,2.6,22),'#b2b4a6',[21,31,4],[-.8,0,-.4],1).limb([21,21,4],[21,30,4],.7,'#4b4d46',1).limb([27,21,9],[27,46,9],.35,'#3b3d38',1);
-  for(let i=0;i<5;i++)m.add(new THREE.CapsuleGeometry(1.6,4,3,8),'#a78f62',[-7+i*6.6,23,-12],[0,0,HP]);m.mod(soldier({gun:1}),[8,21.4,-5],[0,HP,0],.5);m.limb([-29,0,-21],[-29,44,-21],.6,'#8b8a80',1);
+  for(let i=0;i<5;i++)m.add(new THREE.CapsuleGeometry(1.6,4,3,8),'#a78f62',[-7+i*6.6,23,-12],[0,0,HP]);m.mod(soldier({gun:1}),[8,21.4,-5],[0,HP,0],.95);m.limb([-29,0,-21],[-29,44,-21],.6,'#8b8a80',1);
   const o=mesh(m,18);o.position.set(HQ[0],-.5,HQ[1]);o.rotation.y=-HP;o.scale.setScalar(.84);S.add(o);
   const d=new Mod();crate(d,HQ[0]-8,0,H*.8,11,undefined,.2);crate(d,HQ[0]+6,0,H*.84,9,'#66714a',-.3);crate(d,HQ[0]-7,8.8,H*.8,7,'#66714a',.5);for(let i=0;i<4;i++)barrel(d,HQ[0]+22+(i%2)*6.4,H*.76+i*4,i%3?'#5d6d40':'#a04a2c');
-  d.add(prism([[-19,0],[19,0],[0,20]],44,.5),'#7c8450',[HQ[0]-6,0,H*.05]).add(box(9,11,1,.3),'#2b2a1c',[HQ[0]-6,5,H*.05+22]);d.mod(truck('#5f6d40','#8a8a58'),[HQ[0]+24,0,H*.97],[0,.5,0],.63);S.add(mesh(d));
+  d.add(prism([[-19,0],[19,0],[0,20]],44,.5),'#7c8450',[HQ[0]-6,0,H*.05]).add(box(9,11,1,.3),'#2b2a1c',[HQ[0]-6,5,H*.05+22]);d.mod(truck('#5f6d40','#8a8a58'),[HQ[0]-2,0,H*1.02],[0,.5,0],1.1);S.add(mesh(d));
   const fc=document.createElement('canvas');fc.width=128;fc.height=80;const x=fc.getContext('2d');x.fillStyle='#d9d2b4';x.fillRect(0,0,128,80);x.fillStyle='#46582c';x.fillRect(0,0,128,24);x.fillRect(0,56,128,24);x.beginPath();for(let i=0;i<10;i++){const a=-HP+i*Math.PI/5,r=i%2?5:13;x.lineTo(64+Math.cos(a)*r,41+Math.sin(a)*r)}x.fill();
   flag=new THREE.Mesh(new THREE.PlaneGeometry(22,13,14,1),new THREE.MeshStandardMaterial({map:tex(fc,1),side:THREE.DoubleSide,roughness:.9}));flag.castShadow=true;flag.position.set(HQ[0]+29,31,HQ[1]-24);S.add(flag);
   }
@@ -246,10 +246,10 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  const foot=o=>{const b=new Mod();torso(b,o);arms(b,o.u,1);rifle(b);const l=new Mod(),r=new Mod();legs(l,o.u,'#241b14',0);legs(r,o.u,'#241b14',0);return[inst(b,300),inst(l,300,-20),inst(r,300,-20)]};
  const tk={c:'#94563c',d:'#6b3626'},bs={c:'#5c4640',d:'#92291f',boss:1};
  const K={grunt:foot({u:'#9c4a35',v:'#5e3527',h:'#b23a2a'}),runner:foot({u:'#a87436',v:'#54371d',h:'#c07a28',pack:0}),truck:[inst(truck(),60)],tank:[inst(tankHull(tk),60),inst(tankTurret(tk),60,0)],boss:[inst(tankHull(bs),8),inst(tankTurret(bs),8,0)],heli:[inst(heli(),50,0),inst(rotor(),50,0)]};
- const A=new THREE.Matrix4(),Bm=new THREE.Matrix4(),Cm=new THREE.Matrix4(),Z=V(1,1,1);const HA=48;
+ const A=new THREE.Matrix4(),Bm=new THREE.Matrix4(),Cm=new THREE.Matrix4(),Z=V(1,1,1);const HA=72;
  function enemies(en,falls,time){for(const k in K)for(const m of K[k])m.count=0;
-  const one=(e,ft)=>{const P=K[e.k],i=P[0].count;if(i>=P[0].instanceMatrix.count)return;let y=gy(e.x,e.y),sc=.42,rz=0,rx=0,b=1;
-   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=1.3;if(e.k==='truck')sc=.63;if(e.k==='tank')sc=.78;if(e.k==='heli')sc=1.05;
+  const one=(e,ft)=>{const P=K[e.k],i=P[0].count;if(i>=P[0].instanceMatrix.count)return;let y=gy(e.x,e.y),sc=.72,rz=0,rx=0,b=1;
+   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=2.1;if(e.k==='truck')sc=1.08;if(e.k==='tank')sc=1.32;if(e.k==='heli')sc=1.6;
    if(ft!=null){const t=e.ft0-ft;if(e.e.r<9){rz=Math.min(1,t*4)*1.45*(e.ph>3?1:-1);y-=Math.max(0,t-.9)*9}else if(e.k==='heli'){y=Math.max(gy(e.x,e.y)+4,y-t*t*70);rx=t*1.2;b=.3}else{b=.13;y-=Math.max(0,t-2)*16}}else{if(e.k==='heli')rz=e.mov?-.12:.03;b=e.fl>0?1.9:1;if(e.e.r>9&&!e.e.air){rz=Math.sin(e.d*.17)*.012;y+=Math.sin(e.d*.3)*.2}}
    _q.setFromEuler(_e.set(rx,-e.a,rz,'YXZ'));A.compose(V(e.x,y,e.y),_q,V(sc,sc,sc));_c.setRGB(b,b,b*(e.slow>0?1.5:1));
    const st=(m,M)=>{m.setMatrixAt(i,M);m.setColorAt(i,_c);m.count=i+1};
@@ -261,12 +261,12 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  /* ---- player troops ---- */
  const TW=new Map();
  function towers(tw){for(const[k,o]of TW)if(!tw.includes(k)){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose());TW.delete(k)}
-  for(const t of tw){const key=t.type+t.lv+t.br;let o=TW.get(t);if(!o||o.key!==key){if(o){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose())}const p=towerParts(t.type,t.lv,t.br),g=new THREE.Group();g.position.set(t.x,0,t.y);if(p.b.p.length)g.add(mesh(p.b));o={key,g,top:p.t.p.length?mesh(p.t,p.h?0:14):null,rot:-t.ang};if(o.top)g.add(o.top);g.scale.setScalar(1);g.position.y=WH+.4;if(t.type==='heli'&&t.lv<4){o.rotor=mesh(rotor(),0);o.rotor.position.set(-1,10.4,0);o.top.add(o.rotor)}S.add(g);TW.set(t,o)}
-   if(o.top){let d=-t.ang-o.rot;d=Math.atan2(Math.sin(d),Math.cos(d));o.rot+=d*.35;o.top.rotation.y=o.rot;const k=t.rec*(t.type==='mortar'?1.6:t.type==='mg'?.5:1);if(o.rotor){o.top.position.set((t.hx||t.x)-t.x,HOV-WH+Math.sin(T.value*1.8)*1.2,(t.hy||t.y)-t.y);o.top.rotation.z=-.08;o.rotor.rotation.y=T.value*31}else if(t.type==='heli'){o.top.position.set((t.hx||t.x)-t.x,HOV+70-WH,(t.hy||t.y)-t.y);o.top.rotation.set(-.18,-(t.hd||0),0,'YXZ')}else if(t.type==='drone')o.top.position.set(0,Math.sin(T.value*2.3+t.x)*1.1,0);else o.top.position.set(-Math.cos(o.rot)*k,0,Math.sin(o.rot)*k)}}}
+  for(const t of tw){const key=t.type+t.lv+t.br;let o=TW.get(t);if(!o||o.key!==key){if(o){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose())}const p=towerParts(t.type,t.lv,t.br),g=new THREE.Group();g.position.set(t.x,0,t.y);if(p.b.p.length)g.add(mesh(p.b));o={key,g,top:p.t.p.length?mesh(p.t,p.h?0:14):null,rot:-t.ang};if(o.top)g.add(o.top);g.scale.setScalar(1.65);g.position.y=WH+.4;if(t.type==='heli'&&t.lv<4){o.rotor=mesh(rotor(),0);o.rotor.position.set(-1,10.4,0);o.top.add(o.rotor)}S.add(g);TW.set(t,o)}
+   if(o.top){let d=-t.ang-o.rot;d=Math.atan2(Math.sin(d),Math.cos(d));o.rot+=d*.35;o.top.rotation.y=o.rot;const k=t.rec*(t.type==='mortar'?1.6:t.type==='mg'?.5:1);if(o.rotor){o.top.position.set(((t.hx||t.x)-t.x)/1.65,(HOV-WH)/1.65+Math.sin(T.value*1.8)*.8,((t.hy||t.y)-t.y)/1.65);o.top.rotation.z=-.08;o.rotor.rotation.y=T.value*31}else if(t.type==='heli'){o.top.position.set(((t.hx||t.x)-t.x)/1.65,(HOV+70-WH)/1.65,((t.hy||t.y)-t.y)/1.65);o.top.rotation.set(-.18,-(t.hd||0),0,'YXZ')}else if(t.type==='drone')o.top.position.set(0,Math.sin(T.value*2.3+t.x)*1.1,0);else o.top.position.set(-Math.cos(o.rot)*k,0,Math.sin(o.rot)*k)}}}
 
  const WM=[null,null,null],rub=[];
- function walls(ws){ws.forEach((w,i)=>{const k=w?w.lv:0,c=WM[i];if((c?c.k:0)===k)return;if(c){S.remove(c.m);c.m.geometry.dispose();WM[i]=null}if(k){const m=mesh(wallMod(k,H-8,i===0),WH);m.scale.x=1.42;m.position.set(WALLX[i],0,H/2);S.add(m);WM[i]={k,m};if(rub[i]){S.remove(rub[i]);rub[i]=null}}})}
- function ruin(i){if(rub[i])return;const m=mesh(rubbleMod(H),6);m.position.set(WALLX[i],0,H/2);m.scale.x=1.2;S.add(m);rub[i]=m}
+ function walls(ws){ws.forEach((w,i)=>{const k=w?w.lv:0,c=WM[i];if((c?c.k:0)===k)return;if(c){S.remove(c.m);c.m.geometry.dispose();WM[i]=null}if(k){const m=mesh(wallMod(k,H-8,i===0),WH);m.scale.x=2.1;m.position.set(WALLX[i],0,H/2);S.add(m);WM[i]={k,m};if(rub[i]){S.remove(rub[i]);rub[i]=null}}})}
+ function ruin(i){if(rub[i])return;const m=mesh(rubbleMod(H),6);m.position.set(WALLX[i],0,H/2);m.scale.x=1.8;S.add(m);rub[i]=m}
  /* ---- particles ---- */
  const puff=c=>{const cc=document.createElement('canvas');cc.width=cc.height=128;const x=cc.getContext('2d');for(let i=0;i<34;i++){const a=rnd(0,TAU),r=rnd(0,34),s=rnd(12,28),g=x.createRadialGradient(64+Math.cos(a)*r,64+Math.sin(a)*r,0,64+Math.cos(a)*r,64+Math.sin(a)*r,s);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}return new THREE.CanvasTexture(cc)};const PT=puff(),PS={value:1};
  const cloud=(n,add)=>{const g=new THREE.BufferGeometry(),p=new THREE.BufferAttribute(new Float32Array(n*3),3),c=new THREE.BufferAttribute(new Float32Array(n*4),4),s=new THREE.BufferAttribute(new Float32Array(n*2),2);g.setAttribute('position',p);g.setAttribute('aC',c);g.setAttribute('aS',s);
