@@ -26,16 +26,16 @@ button:active{filter:brightness(1.2)}
 #hud span{background:rgba(35,41,27,.82);border-radius:8px;height:36px;line-height:36px;padding:0 11px}
 #cash{color:var(--gold)}
 #hud button{width:40px;height:36px;background:rgba(35,41,27,.82)}
-#bar{display:flex;gap:6px;height:calc(68px + min(var(--b),12px));padding:6px calc(var(--r) + 8px) calc(6px + min(var(--b),12px)) calc(var(--l) + 8px)}
+#bar{display:flex;gap:6px;height:calc(54px + min(var(--b),7px));padding:4px calc(var(--r) + 8px) calc(4px + min(var(--b),7px)) calc(var(--l) + 8px)}
 #panel{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}#panel::-webkit-scrollbar{display:none}
 #speed{width:44px;font-size:17px;font-weight:700}
 #go{width:128px;background:var(--gold);color:#2a2108;font-size:17px;font-weight:800;line-height:1.1}
 #go small{display:block;font-size:11.5px;font-weight:600}
 .unit i{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--dim)}
 .unit{flex:1 0 104px;background:var(--card);display:flex;align-items:center;justify-content:center;gap:2px;padding:1px;font-weight:600;font-size:12.5px;text-align:left;line-height:1.12;white-space:nowrap}
-.unit img{width:36px;height:44px;object-fit:cover}.unit b{display:block;color:var(--gold);font-size:15px}
+.unit img{width:36px;height:40px;object-fit:cover}.unit b{display:block;color:var(--gold);font-size:15px}
 .no{opacity:.42}
-.info{flex:1.4;min-width:0;padding:0 6px;line-height:1.2;font-size:13px;color:var(--dim);align-self:center;max-height:56px;overflow:hidden}
+.info{flex:1.4;min-width:0;padding:0 6px;line-height:1.2;font-size:13px;color:var(--dim);align-self:center;max-height:48px;overflow:hidden}
 .info h3{font-size:16px;color:var(--ink);line-height:1.15}
 .opt{flex:1;min-width:0;padding:4px 6px;font-size:12.5px;line-height:1.2;font-weight:500}
 .opt.sm{flex:none;width:112px}
@@ -68,6 +68,11 @@ button:active{filter:brightness(1.2)}
  <div id="ov"></div>
 </div>
 <div id="load">Building the battlefield…</div>
+<script>
+// load the newest version by itself; saves are kept
+(()=>{const me='BUILDID';let busy=0;const look=async()=>{if(busy||location.protocol==='file:')return;busy=1;try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const me='(\d+)'/);if(m&&+m[1]>+me&&!location.search.includes(m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}busy=0};
+look();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('app').classList.contains('menu'))look()})})();
+</script>
 <script>/*JS*/</script>
 </body>
 </html>

@@ -288,7 +288,7 @@ export function makeView({HOV,WALLX,canvas,W,H}){
 
  /* ---- camera ---- */
  let q=Math.min(2,devicePixelRatio||1),cw=1,ch=1;const camP=V(0,0,0),tgt=V(W/2,0,H/2);
- function fit(w,h){cw=w;ch=h;ren.setPixelRatio(q);ren.setSize(w,h,false);cam.aspect=w/h;const el=47*Math.PI/180;const cs=[[-8,0,H+6],[W-6,0,H+6],[20,WH+30,-8],[W-20,20,-8]];
+ function fit(w,h){cw=w;ch=h;ren.setPixelRatio(q);ren.setSize(w,h,false);cam.aspect=w/h;const el=47*Math.PI/180;const cs=[[-8,0,H+6],[W-6,0,H+6],[20,WH+58,-8],[W-20,20,-8]];
   let lo=200,hi=5000;for(let it=0;it<34;it++){const d=(lo+hi)/2;let x0=9,x1=-9,y0=9,y1=-9;tgt.set(W/2,0,H/2);for(let s=0;s<4;s++){cam.position.set(tgt.x,Math.sin(el)*d,tgt.z+Math.cos(el)*d);cam.lookAt(tgt);cam.updateProjectionMatrix();cam.updateMatrixWorld();x0=y0=9;x1=y1=-9;for(const c of cs){const v=V(...c).project(cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}const k=d*Math.tan(cam.fov*Math.PI/360);tgt.x+=(x0+x1)/2*k*cam.aspect;tgt.z-=(y0+y1)/2*k/Math.sin(el)}
    if(x1-x0>2||y1-y0>2)lo=d;else hi=d}
   camP.copy(cam.position);S.fog.near=camP.y*1.35;S.fog.far=camP.y*3.4;PS.value=h*q/(2*Math.tan(cam.fov*Math.PI/360))}

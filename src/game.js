@@ -175,7 +175,10 @@ function draw(ms){if(!G)return;view.render({time,tw:G.tw,walls:G.w,en:G.en,falls
  for(const t of G.tw){const q=P2(t.x-20,t.y+Math.min(15,t.size*CW/2-2),WH-1),on=sel&&sel.t===t;X.strokeStyle='rgba(25,20,8,.7)';X.lineWidth=2;X.fillStyle=on?'#fff':'#f6c84f';if(t.lv<4)for(let i=0;i<t.lv;i++){X.beginPath();X.arc(q[0]+(i-(t.lv-1)/2)*6.5,q[1],2.1,0,TAU);X.stroke();X.fill()}else{X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.4:5.4;X.lineTo(q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}X.closePath();X.stroke();X.fill()}}
  for(const e of G.en)if(e.hp<e.max){const q=P2(e.x,e.y,e.e.air?view.HA+30:e.k==='boss'?68:e.e.r>9?40:23),w=e.k==='boss'?52:e.e.r>9?32:12,h=e.e.r>9?3.4:2.2;X.fillStyle='rgba(18,15,8,.7)';X.fillRect(q[0]-w/2-1,q[1]-1,w+2,h+2);X.fillStyle=e.hp/e.max>.4?'#ffb05a':'#f0693a';X.fillRect(q[0]-w/2,q[1],w*Math.max(0,e.hp/e.max),h)}
  for(const p of pops){X.globalAlpha=Math.min(1,p.l*2.5);const q=p.big?[cw*.6,ch*.36-p.r]:P2(p.x,p.y,p.h+p.r);txt(p.s,q[0],q[1],p.big?22:13,'#ffe08a',p.big?800:700)}X.globalAlpha=1}
-let rot=0;function fit(){rot=innerHeight>innerWidth;const a=$('app');a.classList.toggle('rot',!!rot);a.style.width=(rot?innerHeight:innerWidth)+'px';a.style.height=(rot?innerWidth:innerHeight)+'px';
+let rot=0,VW=1,VH=1;function fit(){VW=innerWidth;VH=innerHeight;
+ // the home screen app on iPhone can report a height that is too short, so trust the real screen there
+ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),land=VW>VH;VW=land?b:a;VH=land?a:b}
+ rot=VH>VW;const a=$('app');a.classList.toggle('rot',!!rot);a.style.width=(rot?VH:VW)+'px';a.style.height=(rot?VW:VH)+'px';a.style.transform=rot?'translateX('+VW+'px) rotate(90deg)':'';
  const s=$('stage');cw=s.clientWidth;ch=s.clientHeight;if(!cw||!ch)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=cw*dpr;cv.height=ch*dpr;view.fit(cw,ch)}
 /* ---------- interface ---------- */
 let sig='';
@@ -202,7 +205,7 @@ function panel(){$('side').style.display='none';$('buy').style.display='none';co
  const c=repAll();if(c)P.append(btn('opt sm','<strong>Repair <b>$'+c+'</b></strong>All walls',()=>repair([0,1,2])));
  if(G.w[0].lv<3){const l=G.w[0].lv;P.append(btn('opt sm'+no(WUP[l]),'<strong>Walls <b>$'+WUP[l]+'</b></strong>'+WLN[l+1]+', '+wmax(l+1),()=>upWall()))}
  if(G.sup<5)P.append(btn('opt sm'+no(SUPC[G.sup]),'<strong>Supply <b>$'+SUPC[G.sup]+'</b></strong>+$'+SUP[G.sup+1]+' a wave'+(G.sup?', now $'+SUP[G.sup]:''),supply))}
-cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clientY:ev.clientX,y=rot?innerWidth-ev.clientX:ev.clientY;let b=null,bd=27;
+cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clientY:ev.clientX,y=rot?VW-ev.clientX:ev.clientY;let b=null,bd=27;
  for(const t of G.tw){for(const h of t.type==='heli'&&t.lv<4?[WH+4,HOV]:[WH+9]){const q=P2(t.x,t.y,h),d=Math.max(0,Math.hypot(q[0]-x,q[1]-y)-(t.size-1)*11);if(d<bd){bd=d;b={t}}}}
  for(let i=0;i<3;i++)if(G.w[i])for(let c=0;c<CELLS;c++){if(takenBy(i,c))continue;const q=P2(WALLX[i]-3,cellY(c),WH+1),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={slot:[i,c]}}}
  for(let i=0;i<3;i++){if(!G.w[i]&&i===2&&!G.w[1])continue;if(G.w[i]){const q=barAt(i);if(Math.abs(q[0]-x)<23&&Math.abs(q[1]-y)<16)b={wall:i}}else for(let k=0;k<=12;k++){const q=P2(WALLX[i],k/12*H,2),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={wall:i}}}}
@@ -223,6 +226,6 @@ let end=(win,quit)=>{const w=win?WIN:done();meta.best=Math.max(meta.best,w);
  const got=medalsNow();G.over=1;meta.medals+=got;snap=null;store();lastScreen=()=>show(quit?'Fell back':'Back wall fell','You cleared '+w+' waves and earned '+got+' medals.',[['Go again',start]]);lastScreen()};
 let lt=0;function frame(t){const ms=t-lt,dt=Math.min(.05,ms/1000||0);lt=t;if(!paused&&G){for(let i=0;i<speed&&!paused;i++){time+=dt;update(dt);fx(dt)}hud()}draw(ms);requestAnimationFrame(frame)}
 function boot(){try{view=makeView({HOV,WALLX,canvas:$('gl'),W,H})}catch(e){$('load').textContent='This needs 3D graphics, and they are not available in this viewer. Open it in Safari.';console.error(e);return}
- ICON=view.icons(Object.keys(T));newRun(snap||undefined);fit();addEventListener('resize',fit);new ResizeObserver(fit).observe($('stage'));draw(16);$('load').remove();home();requestAnimationFrame(frame)}
+ ICON=view.icons(Object.keys(T));newRun(snap||undefined);fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{for(const t of[60,300,800])setTimeout(fit,t)});new ResizeObserver(fit).observe($('stage'));draw(16);$('load').remove();home();requestAnimationFrame(frame)}
 $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();store();location.reload()});setTimeout(boot,60);
 if(location.hash==='#t')window.HTR={ev:s=>eval(s)};
