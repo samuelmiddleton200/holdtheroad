@@ -244,17 +244,17 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  /* ---- enemies, drawn in batches ---- */
  const inst=(m,n,ao)=>{const im=new THREE.InstancedMesh(m.geo(ao),MATS,n);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<n;i++)im.setColorAt(i,_c.setRGB(1,1,1));im.count=0;S.add(im);return im};
  const foot=o=>{const b=new Mod();torso(b,o);arms(b,o.u,1);rifle(b);const l=new Mod(),r=new Mod();legs(l,o.u,'#241b14',0);legs(r,o.u,'#241b14',0);return[inst(b,300),inst(l,300,-20),inst(r,300,-20)]};
- const tk={c:'#94563c',d:'#6b3626'},bs={c:'#5c4640',d:'#92291f',boss:1};
- const K={grunt:foot({u:'#9c4a35',v:'#5e3527',h:'#b23a2a'}),runner:foot({u:'#a87436',v:'#54371d',h:'#c07a28',pack:0}),truck:[inst(truck(),60)],tank:[inst(tankHull(tk),60),inst(tankTurret(tk),60,0)],boss:[inst(tankHull(bs),8),inst(tankTurret(bs),8,0)],heli:[inst(heli(),50,0),inst(rotor(),50,0)]};
+ const hv={c:'#4a4442',d:'#8e2f22'},tk={c:'#94563c',d:'#6b3626'},bs={c:'#5c4640',d:'#92291f',boss:1};
+ const K={grunt:foot({u:'#9c4a35',v:'#5e3527',h:'#b23a2a'}),runner:foot({u:'#d8ae22',v:'#6b5316',h:'#ffd21f',pack:0}),truck:[inst(truck(),60)],tank:[inst(tankHull(tk),60),inst(tankTurret(tk),60,0)],heavy:[inst(tankHull(hv),40),inst(tankTurret(hv),40,0)],boss:[inst(tankHull(bs),20),inst(tankTurret(bs),20,0)],heli:[inst(heli(),50,0),inst(rotor(),50,0)]};
  const A=new THREE.Matrix4(),Bm=new THREE.Matrix4(),Cm=new THREE.Matrix4(),Z=V(1,1,1);const HA=72;
  function enemies(en,falls,time){for(const k in K)for(const m of K[k])m.count=0;
   const one=(e,ft)=>{const P=K[e.k],i=P[0].count;if(i>=P[0].instanceMatrix.count)return;let y=gy(e.x,e.y),sc=.72,rz=0,rx=0,b=1;
-   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=2.1;if(e.k==='truck')sc=1.08;if(e.k==='tank')sc=1.32;if(e.k==='heli')sc=1.6;
+   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=2.1;if(e.k==='truck')sc=1.08;if(e.k==='tank')sc=1.32;if(e.k==='heavy')sc=1.62;if(e.k==='heli')sc=1.6;
    if(ft!=null){const t=e.ft0-ft;if(e.e.r<9){rz=Math.min(1,t*4)*1.45*(e.ph>3?1:-1);y-=Math.max(0,t-.9)*9}else if(e.k==='heli'){y=Math.max(gy(e.x,e.y)+4,y-t*t*70);rx=t*1.2;b=.3}else{b=.13;y-=Math.max(0,t-2)*16}}else{if(e.k==='heli')rz=e.mov?-.12:.03;b=e.fl>0?1.9:1;if(e.e.r>9&&!e.e.air){rz=Math.sin(e.d*.17)*.012;y+=Math.sin(e.d*.3)*.2}}
    _q.setFromEuler(_e.set(rx,-e.a,rz,'YXZ'));A.compose(V(e.x,y,e.y),_q,V(sc,sc,sc));_c.setRGB(b,b,b*(e.slow>0?1.5:1));
    const st=(m,M)=>{m.setMatrixAt(i,M);m.setColorAt(i,_c);m.count=i+1};
    if(e.k==='grunt'||e.k==='runner'){const w=ft!=null?.2:!e.mov?.12:Math.sin(e.d*(e.k==='runner'?.2:.27)+e.ph)*(e.k==='runner'?.85:.55);A.multiply(Bm.makeTranslation(0,Math.abs(w)*.8-.6,0));st(P[0],e.k==='runner'?Cm.copy(A).multiply(Bm.makeRotationZ(-.12)):A);for(const s of[1,-1]){Cm.copy(A).multiply(Bm.makeTranslation(0,8.2,s*1.7)).multiply(Bm.makeRotationZ(w*s));st(P[s>0?1:2],Cm)}}
-   else{st(P[0],A);if(e.k==='tank'||e.k==='boss')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,11.4,0)).multiply(Bm.makeRotationY(Math.sin(time*.6+e.ph)*.25)));if(e.k==='heli')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,10.4,0)).multiply(Bm.makeRotationY(time*31)))}};
+   else{st(P[0],A);if(e.k==='tank'||e.k==='heavy'||e.k==='boss')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,11.4,0)).multiply(Bm.makeRotationY(Math.sin(time*.6+e.ph)*.25)));if(e.k==='heli')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,10.4,0)).multiply(Bm.makeRotationY(time*31)))}};
   for(const e of en)one(e);for(const e of falls)one(e,e.ft);
   for(const k in K)for(const m of K[k])if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
 
