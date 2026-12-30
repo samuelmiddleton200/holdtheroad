@@ -228,8 +228,8 @@ function ui(){sig='';hud()}
 function btn(cls,html,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
 function info(h,t){const d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+h+'</h3>'+t;return d}
 const no=c=>G.cash<c?' no':'';
-// the stat card: ratings out of 10 (space out of 4). Damage and fire rate go up by a multiple each step
-function stats(k,name,s){const b=T[k],cl=x=>Math.max(1,Math.min(10,Math.round(x)));side(name,[['Damage',cl(1+1.1*Math.log2(s.dmg/3)),0,10],['Fire rate',cl(2+2.4*Math.log2(s.rate)),0,10],['Range',cl(s.range/YD/10),0,10],['Cooldown',cl(s.rel),1,10],['Space',b.size,1,4]])}
+// the stat card: ratings out of 10 (space out of 4). All straight scales: 10 = 850 damage, 25 shots a second, 100 yards, 10 seconds
+function stats(k,name,s){const b=T[k],cl=x=>Math.max(1,Math.min(10,Math.round(x)));side(name,[['Damage',cl(s.dmg/85),0,10],['Fire rate',cl(s.rate/2.5),0,10],['Range',cl(s.range/YD/10),0,10],['Cooldown',cl(s.rel),1,10],['Space',b.size,1,4]])}
 function side(name,rows){$('side').innerHTML='<h3>'+name+'</h3>'+rows.map(([l,n,bad,mx])=>{const h=Math.round((bad?mx-n:n-1)/(mx-1)*120);return '<div class="sr"><span>'+l+'</span><div class="sl" style="--c:hsl('+h+' 78% 48%)">'+Array.from({length:mx},(_,i)=>'<i'+(i<n?' class="f"':'')+'></i>').join('')+'</div><b>'+n+'/'+mx+'</b></div>'}).join('');$('side').style.display='block'}
 let lastPick='rifle';
 function buyBtn(){const[w,c]=sel.slot,k=sel.pick,b=T[k],room=fitAt(w,c,b.size)>=0,B=$('buy'),ok=G.cash>=b.cost,h=room?(ok?'Buy<small>$'+b.cost+'</small>':'Buy<small>Need $'+Math.ceil(b.cost-G.cash)+' more</small>'):'No room<small>Pick a smaller one</small>';B.style.display='block';B.className=room&&ok?'':'no';if(B._h!==h)B.innerHTML=B._h=h;B.onclick=()=>buy(w,c,k)}
