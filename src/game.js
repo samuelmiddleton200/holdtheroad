@@ -5,7 +5,7 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:120,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.'},
+ rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers for any small gap.'},
  mg:{n:'.50 Cal',size:2,cost:260,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.'},
  mortar:{n:'Mortar',size:2,cost:350,dmg:60,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
  sniper:{n:'Sniper',size:2,cost:450,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.'},
