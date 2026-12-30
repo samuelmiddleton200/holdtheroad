@@ -5,18 +5,18 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers for any small gap.'},
- mg:{n:'.50 Cal',size:1,cost:300,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.'},
- mortar:{n:'Mortar',size:2,cost:160,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
- sniper:{n:'Sniper',size:1,cost:550,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.'},
- gren:{n:'Grenadier',size:2,cost:210,dmg:44,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.'},
- jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for heavy targets.'},
- how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything.'},
- gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'A wall of bullets.'},
- tank:{n:'Abrams',size:4,cost:875,dmg:850,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'Parked on the wall.'},
- drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.'},
- himars:{n:'HIMARS',size:4,cost:975,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field.'},
- heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.'}
+ rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
+ mg:{n:'.50 Cal',size:1,cost:300,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'A heavy machine gun that never lets up for long. Mows down soldiers one after another.'},
+ mortar:{n:'Mortar',size:2,cost:160,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
+ sniper:{n:'Sniper',size:1,cost:550,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
+ gren:{n:'Grenadier',size:2,cost:210,dmg:44,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
+ jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
+ how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
+ gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
+ tank:{n:'Abrams',size:4,cost:875,dmg:850,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
+ drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
+ himars:{n:'HIMARS',size:4,cost:975,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
+ heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
 };
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
@@ -208,7 +208,7 @@ function draw(ms){if(!G)return;view.render({time,tw:G.tw,walls:G.w,en:G.en,falls
  X.setTransform(dpr,0,0,dpr,0,0);X.clearRect(0,0,cw,ch);if(paused)return;X.lineCap=X.lineJoin='round';X.textAlign='center';
  for(let i=0;i<3;i++){const w=G.w[i];if(!w){if(i===2&&!G.w[1]&&!(sel&&sel.wall===2))continue;const on=sel&&sel.wall===i,ok=G.cash>=WCOST[i];quad(i,1);X.fillStyle=on?'rgba(255,226,138,.2)':'rgba(255,248,220,.07)';X.fill();X.setLineDash([7,7]);X.strokeStyle=on?'#ffe28a':ok?'rgba(255,248,220,.85)':'rgba(255,248,220,.4)';X.lineWidth=2;X.stroke();X.setLineDash([]);const q=P2(WALLX[i],H/2,2);plus([q[0],q[1]-22],on);txt('Wall',q[0],q[1]+4,14,'#fff8dc');txt('$'+WCOST[i],q[0],q[1]+21,15,ok?'#ffe08a':'#cfc8ac');continue}
   if(sel&&sel.wall===i){quad(i,WH);X.strokeStyle='#ffe28a';X.lineWidth=2.5;X.stroke()}
-  for(let c=0;c<CELLS;c++){if(takenBy(i,c))continue;const on=sel&&sel.slot&&sel.slot[0]===i&&sel.slot[1]===c,y=c*CW;X.beginPath();[[-19,1.5],[21,1.5],[21,CW-1.5],[-19,CW-1.5]].forEach(([a,b],k)=>{const q=P2(WALLX[i]-3+a,y+b,WH+1);k?X.lineTo(...q):X.moveTo(...q)});X.closePath();X.fillStyle=on?'rgba(255,226,138,.55)':'rgba(255,248,220,.1)';X.fill();X.strokeStyle=on?'#ffe28a':'rgba(255,248,220,.5)';X.lineWidth=on?2.4:1.2;X.stroke()}
+  const sa=sel&&sel.slot&&sel.slot[0]===i&&sel.pick?fitAt(i,sel.slot[1],T[sel.pick].size):-1;for(let c=0;c<CELLS;c++){if(takenBy(i,c))continue;const on=sel&&sel.slot&&sel.slot[0]===i&&(sa>=0?c>=sa&&c<sa+T[sel.pick].size:sel.slot[1]===c),y=c*CW;X.beginPath();[[-19,1.5],[21,1.5],[21,CW-1.5],[-19,CW-1.5]].forEach(([a,b],k)=>{const q=P2(WALLX[i]-3+a,y+b,WH+1);k?X.lineTo(...q):X.moveTo(...q)});X.closePath();X.fillStyle=on?'rgba(255,226,138,.55)':'rgba(255,248,220,.1)';X.fill();X.strokeStyle=on?'#ffe28a':'rgba(255,248,220,.5)';X.lineWidth=on?2.4:1.2;X.stroke()}
   const q=barAt(i),f=w.hp/wmax(w.lv);X.fillStyle='rgba(18,15,8,.75)';X.fillRect(q[0]-27,q[1]-4,54,9);X.fillStyle=w.fl>0?'#fff':f>.5?'#b9d64e':f>.25?'#f2c14b':'#f0693a';X.fillRect(q[0]-25.5,q[1]-2.5,51*f,6)}
  {let x0=null,rg=0;if(sel&&sel.t){x0=sel.t.x;rg=sel.t.s.range}else if(sel&&sel.slot&&sel.pick){x0=WALLX[sel.slot[0]]-2;rg=stat(sel.pick,1).range}
   if(x0!=null){const xs=WALLX[G.w[2]?2:G.w[1]?1:0]+28,lx=P2(x0+rg,H/2,2)[0],a=P2(xs,-14,2),b=P2(xs,H+14,2);X.beginPath();X.moveTo(...a);X.lineTo(lx,a[1]);X.lineTo(lx,b[1]);X.lineTo(...b);X.closePath();X.fillStyle='rgba(255,236,170,.1)';X.fill();X.beginPath();X.moveTo(lx,a[1]);X.lineTo(lx,b[1]);X.strokeStyle='rgba(255,236,170,.9)';X.lineWidth=2;X.stroke()}}
@@ -228,16 +228,15 @@ function ui(){sig='';hud()}
 function btn(cls,html,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
 function info(h,t){const d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+h+'</h3>'+t;return d}
 const no=c=>G.cash<c?' no':'';
-// the stat card: ratings out of 10 (space out of 4). All straight scales: 10 = 850 damage, 25 shots a second, 100 yards, 10 seconds
-function stats(k,name,s){const b=T[k],cl=x=>Math.max(1,Math.min(10,Math.round(x)));side(name,[['Damage',cl(s.dmg/85),0,10],['Fire rate',cl(s.rate/2.5),0,10],['Range',cl(s.range/YD/10),0,10],['Cooldown',cl(s.rel),1,10],['Space',b.size,1,4]])}
-function side(name,rows){$('side').innerHTML='<h3>'+name+'</h3>'+rows.map(([l,n,bad,mx])=>{const h=Math.round((bad?mx-n:n-1)/(mx-1)*120);return '<div class="sr"><span>'+l+'</span><div class="sl" style="--c:hsl('+h+' 78% 48%)">'+Array.from({length:mx},(_,i)=>'<i'+(i<n?' class="f"':'')+'></i>').join('')+'</div><b>'+n+'/'+mx+'</b></div>'}).join('');$('side').style.display='block'}
+// the troop card: what it is and how many spaces it takes. No stats (user's choice)
+function spaces(n){return n+(n>1?' spaces':' space')}function side(k,name){const b=T[k];$('side').innerHTML='<h3>'+name+'</h3><p>'+b.desc+'</p><div class="sp"><b>Takes '+spaces(b.size)+'</b>'+'<i></i>'.repeat(b.size)+'</div>';$('side').style.display='block'}
 let lastPick='rifle';
 function buyBtn(){const[w,c]=sel.slot,k=sel.pick,b=T[k],room=fitAt(w,c,b.size)>=0,B=$('buy'),ok=G.cash>=b.cost,h=room?(ok?'Buy<small>$'+b.cost+'</small>':'Buy<small>Need $'+Math.ceil(b.cost-G.cash)+' more</small>'):'No room<small>Pick a smaller one</small>';B.style.display='block';B.className=room&&ok?'':'no';if(B._h!==h)B.innerHTML=B._h=h;B.onclick=()=>buy(w,c,k)}
 function panel(){$('side').style.display='none';$('buy').style.display='none';const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
- if(sel&&sel.slot){if(!sel.pick)sel.pick=lastPick;const[w,c]=sel.slot;for(const k of Object.keys(T).sort((a,b)=>T[a].cost-T[b].cost)){const b=T[k],room=fitAt(w,c,b.size)>=0;P.append(btn('unit'+(room?no(b.cost):' no')+(sel.pick===k?' on':''),'<img alt="" src="'+ICON[k]+'"><span>'+b.n+'<b>$'+b.cost+'</b><i>'+(room?b.size+(b.size>1?' spaces':' space'):'No room')+'</i></span>',()=>{lastPick=sel.pick=k;ui()}))}stats(sel.pick,T[sel.pick].n,stat(sel.pick,1));buyBtn();return}
+ if(sel&&sel.slot){if(!sel.pick)sel.pick=lastPick;const[w,c]=sel.slot;for(const k of Object.keys(T).sort((a,b)=>T[a].cost-T[b].cost)){const b=T[k],room=fitAt(w,c,b.size)>=0;P.append(btn('unit'+(room?no(b.cost):' no')+(sel.pick===k?' on':''),'<img alt="" src="'+ICON[k]+'"><span>'+b.n+'<b>$'+b.cost+'</b><i>'+(room?b.size+(b.size>1?' spaces':' space'):'No room')+'</i></span>',()=>{lastPick=sel.pick=k;ui()}))}side(sel.pick,T[sel.pick].n);buyBtn();return}
  if(sel&&sel.t){const t=sel.t,b=T[t.type],s=t.s,cl=x=>Math.max(1,Math.min(10,Math.round(x))),c=upCost(t);
-  P.append(info(t.lv===4?b.n+' MAX':b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?b.desc:b.desc)));
-  stats(t.type,t.lv===4?b.n+' MAX':b.n,s);
+  P.append(info(t.lv===4?b.n+' MAX':b.n+(t.lv>1?' +'+(t.lv-1):''),'Takes '+spaces(b.size)));
+  side(t.type,t.lv===4?b.n+' MAX':b.n);
   if(t.lv<3)P.append(btn('opt'+no(c),'<strong>Upgrade <b>$'+c+'</b></strong>+'+(t.lv===1?15:20)+'% damage',()=>upgrade(t)));
   else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>Elite <b>$'+c+'</b></strong>'+(b.yd>=90?'+30% damage':'+20% damage, +10% range'),()=>upgrade(t)));
   P.append(btn('opt','<strong>Aim: <b>'+(t.tm?'Strongest':'Closest')+'</b></strong>Tap for '+(t.tm?'closest':'strongest'),()=>{t.tm=+!t.tm;save();ui()}));
