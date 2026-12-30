@@ -5,18 +5,18 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:60,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.',ev:['SEAL Team','6 elite soldiers instead of 4',s=>{s.rate=6;s.mag=45}]},
- mg:{n:'.50 Cal',size:2,cost:130,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.',ev:['Minigun','Fires 50% faster, bigger magazine',s=>{s.rate=12;s.mag=150}]},
- mortar:{n:'Mortar',size:2,cost:175,dmg:60,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.',ev:['Auto-Mortar','9 shells in the time of 6',s=>{s.rate=.75;s.mag=9}]},
- sniper:{n:'Sniper',size:2,cost:225,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.',ev:['Railgun','Goes through and hits a second enemy',s=>{s.rail=1}]},
- gren:{n:'Grenadier',size:2,cost:250,dmg:22,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.',ev:['Grenade Turret','Belt-fed, faster reload',s=>{s.rate=4.5;s.rel=4}]},
- jav:{n:'Javelin',size:2,cost:250,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for heavy targets.',ev:['Missile Turret','Loads itself, reload drops to 5 sec',s=>{s.rel=5}]},
- how:{n:'Howitzer',size:3,cost:300,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything.',ev:['Cluster Cannon','Each shell splits into 3 blasts',s=>{s.dmg*=.5;s.split=3}]},
- gat:{n:'Gatling',size:3,cost:450,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'A wall of bullets.',ev:['Laser Cannon','Nonstop beam, never reloads',s=>{s.dmg*=171/200;s.rel=0;s.laser=1}]},
- tank:{n:'Abrams',size:4,cost:600,dmg:850,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'Parked on the wall.',ev:['Fortress Tank','Roof gunner handles foot soldiers',s=>{s.x2={dmg:15*1.38,every:.125,foot:1}}]},
- drone:{n:'Drones',size:2,cost:625,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.',ev:['Drone Swarm','6 drones, launching faster',s=>{s.rate=1.5;s.mag=6}]},
- himars:{n:'HIMARS',size:4,cost:825,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field.',ev:['Cruise Missiles','One 4,500-damage missile at a time',s=>{s.dmg*=9;s.rate=1;s.mag=1;s.rel=13;s.splash=98}]},
- heli:{n:'Apache',size:4,cost:975,dmg:55,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.',ev:['AC-130','Circles the field with a huge cannon',s=>{s.x2={dmg:1100*1.38,every:5}}]}
+ rifle:{n:'Rifle Squad',size:1,cost:60,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.'},
+ mg:{n:'.50 Cal',size:2,cost:130,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.'},
+ mortar:{n:'Mortar',size:2,cost:175,dmg:60,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
+ sniper:{n:'Sniper',size:2,cost:225,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.'},
+ gren:{n:'Grenadier',size:2,cost:250,dmg:22,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.'},
+ jav:{n:'Javelin',size:2,cost:250,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for heavy targets.'},
+ how:{n:'Howitzer',size:3,cost:300,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything.'},
+ gat:{n:'Gatling',size:3,cost:450,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'A wall of bullets.'},
+ tank:{n:'Abrams',size:4,cost:600,dmg:850,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'Parked on the wall.'},
+ drone:{n:'Drones',size:2,cost:625,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.'},
+ himars:{n:'HIMARS',size:4,cost:825,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field.'},
+ heli:{n:'Apache',size:4,cost:975,dmg:55,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.'}
 };
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
@@ -61,7 +61,7 @@ function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(le
 function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*40,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:w[1],fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
-function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4)b.ev[2](s);s.n=Math.max(1,Math.ceil(s.rate/9));return s}
+function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4){s.dmg*=1.1;s.rate=Math.min(s.rate,s.mag/(s.mag/s.rate+s.rel)*1.5);s.mag=1e9;s.rel=0}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.08}}
 const upCost=t=>R5(T[t.type].cost*[0,.12,.15,.25,9][t.lv]),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
@@ -112,7 +112,7 @@ function update(dt){G_t+=dt;
  G.w.forEach((w,i)=>{if(!w)return;const f=w.hp/wmax(w.lv);if(f<.55&&Math.random()<dt*(f<.28?16:6))puff(WALLX[i]+R(-6,20),R(15,H-15),R(6,WH),{r:7,r2:R(24,40),l:1.7,c:'#3a342e',a:.4,vh:24});if(f<.28&&Math.random()<dt*22)puff(WALLX[i]+R(6,20),[60,140,230][i]+R(-14,14),R(10,24),{r:R(9,15),r2:4,l:.6,c:'#ff7a22',a:.85,vh:26,add:1})});
  if(G.wave>0&&!G.hold&&!(G.wave===WIN&&!G.won)&&G.en.length+G.q.length<=1){if(G.next<0)G.next=1.2;else if((G.next-=dt)<=0)nextWave()}else G.next=-1;
  for(const t of G.tw){t.rec=Math.max(0,t.rec-dt*6);const s=t.s;t.cd-=dt;if(t.mag==null)t.mag=s.mag;
-  const plane=t.type==='heli'&&t.lv===4;
+  const plane=false;
   if(plane){const a=time*.4+t.ph;t.hx=W*.54+Math.cos(a)*150;t.hy=H*.42+Math.sin(a)*100;t.hd=Math.atan2(Math.cos(a)*100,-Math.sin(a)*150)}else if(t.type==='heli'){t.hx=t.x+8+Math.sin(time*.9+t.ph)*6;t.hy=t.y+Math.cos(time*.7+t.ph)*8}
   let best=null,bv=-1e9,foot=null,fv=-1e9,sec=null,sv=-1;
   for(const e of G.en){if(e.dead||(e.e.air&&!s.air)||(!e.e.air&&T[t.type].aonly)||e.x>W+6)continue;if(e.x-t.x>s.range+e.e.r)continue;
@@ -126,7 +126,7 @@ function update(dt){G_t+=dt;
    t.cd=Math.max(t.cd,-dt)+s.n/s.rate;t.mag-=s.n;if(t.mag<=0){t.mag=s.mag;t.cd+=s.rel}t.rec=1;
    const c=Math.cos(t.ang),n=Math.sin(t.ang),mx=bx+c*mz[0],my=by+n*mz[0],eh=best.e.air?view.HA:best.e.r>9?15:8,D=s.dmg*s.n;
    const PR={mortar:['shell',1.25,130,30,1],how:['shell',1.05,55,46,1.7],himars:['rocket',1.05,95,46,1.25],jav:['missile',.85,58,30,.8],drone:['missile',.95,16,28,.65],gren:['gren',.42,20,15,.7],tank:['round',.13,0,30,1.1]}[t.type];
-   if(PR){const huge=t.type==='himars'&&t.lv===4,[kd,f0,arc,fx,size]=PR,f=f0*(huge?1.25:1),lead=!s.split&&best.mov&&(kd==='shell'||kd==='rocket'||kd==='gren')?best.e.sp*f*(best.slow>0?.6:1):0,home=kd==='missile'||kd==='round';
+   if(PR){const huge=false,[kd,f0,arc,fx,size]=PR,f=f0*(huge?1.25:1),lead=!s.split&&best.mov&&(kd==='shell'||kd==='rocket'||kd==='gren')?best.e.sp*f*(best.slow>0?.6:1):0,home=kd==='missile'||kd==='round';
     for(let k=0;k<(s.split||1);k++){shells.push({kind:kd,x0:mx,y0:my,h0:h,x1:best.x-lead+(s.split?(k-1)*26:0),y1:best.y+(s.split?[0,18,-18][k]:0),h1:best.e.air?view.HA:3,arc,t:0,f,tw:t,s,D,tg:home?best:null,fx:huge?95:s.split?34:fx,size:huge?2.6:size})}if(home)best.inc=(best.inc||0)+D;
     const up=t.type==='mortar';if(kd==='rocket'||kd==='missile'){muzzle(mx,my,h,t.ang,12*size,1);blastBack(bx-c*10,by-n*10,h-2,t.ang,t.type==='drone'?3:9*size);snd('rocket')}
     else if(kd==='gren'){muzzle(mx,my,h,t.ang,8,.6);snd('thump')}
@@ -232,10 +232,10 @@ function buyBtn(){const[w,c]=sel.slot,k=sel.pick,b=T[k],room=fitAt(w,c,b.size)>=
 function panel(){$('side').style.display='none';$('buy').style.display='none';const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
  if(sel&&sel.slot){if(!sel.pick)sel.pick=lastPick;const[w,c]=sel.slot;for(const k in T){const b=T[k],room=fitAt(w,c,b.size)>=0;P.append(btn('unit'+(room?no(b.cost):' no')+(sel.pick===k?' on':''),'<img alt="" src="'+ICON[k]+'"><span>'+b.n+'<b>$'+b.cost+'</b><i>'+(room?b.size+(b.size>1?' spaces':' space'):'No room')+'</i></span>',()=>{lastPick=sel.pick=k;ui()}))}stats(sel.pick,T[sel.pick].n,stat(sel.pick,1));buyBtn();return}
  if(sel&&sel.t){const t=sel.t,b=T[t.type],s=t.s,cl=x=>Math.max(1,Math.min(10,Math.round(x))),c=upCost(t);
-  P.append(info(t.lv===4?b.ev[0]:b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?b.ev[1]:b.desc)));
-  stats(t.type,t.lv===4?b.ev[0]:b.n,s);
+  P.append(info(t.lv===4?b.n+' MAX':b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?'Unlimited ammo.':b.desc)));
+  stats(t.type,t.lv===4?b.n+' MAX':b.n,s);
   if(t.lv<3)P.append(btn('opt'+no(c),'<strong>Upgrade <b>$'+c+'</b></strong>+'+(t.lv===1?15:20)+'% damage',()=>upgrade(t)));
-  else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>'+b.ev[0]+' <b>$'+c+'</b></strong>'+b.ev[1],()=>upgrade(t)));
+  else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>Unlimited ammo <b>$'+c+'</b></strong>Never reloads, +10% damage',()=>upgrade(t)));
   P.append(btn('sell','Sell<small>+$'+sellFor(t)+'</small>',()=>sell(t)));return}
  if(sel&&sel.wall!=null){const i=sel.wall,w=G.w[i];if(!w){P.append(info(WNAME[i],'12 more spaces for troops, closer to the fight. The enemy has to break it first.'),btn('opt'+no(WCOST[i]),'<strong>Build wall <b>$'+WCOST[i]+'</b></strong>'+wmax(G.w[0].lv)+' health',()=>buildWall(i)));return}
   P.append(info(WNAME[i],WLN[w.lv]+'<br>'+Math.ceil(w.hp)+' / '+wmax(w.lv)+' health'));if(w.lv<3)P.append(btn('opt'+no(WUP[w.lv]),'<strong>'+WLN[w.lv+1]+' <b>$'+WUP[w.lv]+'</b></strong>'+'All walls: '+wmax(w.lv+1)+' health',()=>upWall()));const c=repCost(i);P.append(btn('opt'+(c?'':' no'),'<strong>Repair <b>'+(c?'$'+c:'')+'</b></strong>'+(c?'Back to full health':'No damage'),()=>repair([i])));return}
@@ -244,7 +244,7 @@ function panel(){$('side').style.display='none';$('buy').style.display='none';co
  if(G.w[0].lv<3){const l=G.w[0].lv;P.append(btn('opt sm'+no(WUP[l]),'<strong>Walls <b>$'+WUP[l]+'</b></strong>'+WLN[l+1]+', '+wmax(l+1),()=>upWall()))}
  if(G.sup<5)P.append(btn('opt sm'+no(SUPC[G.sup]),'<strong>Supply <b>$'+SUPC[G.sup]+'</b></strong>+$'+SUP[G.sup+1]+' a wave'+(G.sup?', now $'+SUP[G.sup]:''),supply))}
 cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clientY:ev.clientX,y=rot?VW-ev.clientX:ev.clientY;let b=null,bd=27;
- for(const t of G.tw){for(const h of t.type==='heli'&&t.lv<4?[WH+4,HOV]:[WH+9]){const q=P2(t.x,t.y,h),d=Math.max(0,Math.hypot(q[0]-x,q[1]-y)-(t.size-1)*11);if(d<bd){bd=d;b={t}}}}
+ for(const t of G.tw){for(const h of t.type==='heli'?[WH+4,HOV]:[WH+9]){const q=P2(t.x,t.y,h),d=Math.max(0,Math.hypot(q[0]-x,q[1]-y)-(t.size-1)*11);if(d<bd){bd=d;b={t}}}}
  for(let i=0;i<3;i++)if(G.w[i])for(let c=0;c<CELLS;c++){if(takenBy(i,c))continue;const q=P2(WALLX[i]-3,cellY(c),WH+1),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={slot:[i,c]}}}
  for(let i=0;i<3;i++){if(!G.w[i]&&i===2&&!G.w[1])continue;if(G.w[i]){const q=barAt(i);if(Math.abs(q[0]-x)<23&&Math.abs(q[1]-y)<16)b={wall:i}}else for(let k=0;k<=12;k++){const q=P2(WALLX[i],k/12*H,2),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={wall:i}}}}
  sel=b;

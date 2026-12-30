@@ -111,7 +111,7 @@ function oldParts(type,lv,br){
 const G1='#5f7440',G2='#46552f',SS=.42;
 function plane(){const m=new Mod(),B='#6d7466',D='#4d5349';m.add(new THREE.CapsuleGeometry(4.4,40,6,16),B,[0,0,0],[0,0,HP]).add(sph(4.2,14),'#26343a',[21,1.6,0],[0,0,0],2,[1,.6,.8]).limb([-18,1,0],[-34,5,0],4,B,0,1.2).add(box(10,1,84,.4),B,[3,4.4,0]).add(box(6.5,.7,28,.3),B,[-32,5.6,0]).add(prism([[-36,5],[-28,5],[-33,18],[-37,18]],1.2,.3),D);for(const z of[-28,-15,15,28]){m.limb([-1,3.4,z],[10,3.4,z],1.9,D);m.add(cyl(5.4,5.4,.3,20),'#8c9187',[11.6,3.4,z],[0,0,HP])}for(const x of[-8,0,8])m.add(cyl(.7,.7,8,8),GUN,[x,-2,6],[HP,0,0],1);return m}
 function quad(){const m=new Mod();m.add(box(3.6,1,1.8,.3),'#2c2f2e',[0,0,0]);for(const a of[-1,1])for(const b of[-1,1]){m.limb([0,.2,0],[a*2.4,.4,b*2.4],.22,'#1d1f1e',1);m.add(cyl(1.5,1.5,.12,14),'#9aa19c',[a*2.4,.9,b*2.4])}m.add(cyl(.45,.45,2.8,8),'#b5522e',[0,-.9,0],[0,0,HP]).add(sph(.4,6),'#ff5a3a',[1.9,.2,0],[0,0,0],2);return m}
-export function towerParts(type,lv){const b=new Mod(),t=new Mod(),E=lv===4,up=lv>1;
+export function towerParts(type,lv){const b=new Mod(),t=new Mod(),E=false,up=lv>1;
  const S=(m,o,x,z,ry=0,y=0)=>m.mod(soldier(o),[x,y,z],[0,ry,0],SS),L=(ty,l,br,k,x=0,z=0)=>{const q=oldParts(ty,l,br);b.mod(q.b,[x,0,z],[0,0,0],k);t.mod(q.t,[x,0,z],[0,0,0],k)};
  const base=(r,h,c='#4a4f46')=>b.add(cyl(r,r*1.12,h,20),c,[0,h/2,0],[0,0,0],1);
  if(type==='rifle'){const o=E?{gun:1,u:'#2c3236',v:'#1b1f22',h:'#23282b'}:{gun:1};for(const[x,z]of(E?[[5,-4.5],[5,0],[5,4.5],[-2,-4.5],[-2,0],[-2,4.5]]:[[4,-3.6],[4,3.6],[-3,-3.6],[-3,3.6]]))S(t,o,x,z)}
@@ -261,7 +261,7 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  /* ---- player troops ---- */
  const TW=new Map();
  function towers(tw){for(const[k,o]of TW)if(!tw.includes(k)){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose());TW.delete(k)}
-  for(const t of tw){const key=t.type+t.lv+t.br;let o=TW.get(t);if(!o||o.key!==key){if(o){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose())}const p=towerParts(t.type,t.lv,t.br),g=new THREE.Group();g.position.set(t.x,0,t.y);if(p.b.p.length)g.add(mesh(p.b));o={key,g,top:p.t.p.length?mesh(p.t,p.h?0:14):null,rot:-t.ang};if(o.top)g.add(o.top);g.scale.setScalar(1.65);g.position.y=WH+.4;if(t.type==='heli'&&t.lv<4){o.rotor=mesh(rotor(),0);o.rotor.position.set(-1,10.4,0);o.top.add(o.rotor)}S.add(g);TW.set(t,o)}
+  for(const t of tw){const key=t.type+t.lv+t.br;let o=TW.get(t);if(!o||o.key!==key){if(o){S.remove(o.g);o.g.traverse(x=>x.geometry&&x.geometry.dispose())}const p=towerParts(t.type,t.lv,t.br),g=new THREE.Group();g.position.set(t.x,0,t.y);if(p.b.p.length)g.add(mesh(p.b));o={key,g,top:p.t.p.length?mesh(p.t,p.h?0:14):null,rot:-t.ang};if(o.top)g.add(o.top);g.scale.setScalar(1.65);g.position.y=WH+.4;if(t.type==='heli'){o.rotor=mesh(rotor(),0);o.rotor.position.set(-1,10.4,0);o.top.add(o.rotor)}S.add(g);TW.set(t,o)}
    if(o.top){let d=-t.ang-o.rot;d=Math.atan2(Math.sin(d),Math.cos(d));o.rot+=d*.35;o.top.rotation.y=o.rot;const k=t.rec*(t.type==='mortar'?1.6:t.type==='mg'?.5:1);if(o.rotor){o.top.position.set(((t.hx||t.x)-t.x)/1.65,(HOV-WH)/1.65+Math.sin(T.value*1.8)*.8,((t.hy||t.y)-t.y)/1.65);o.top.rotation.z=-.08;o.rotor.rotation.y=T.value*31}else if(t.type==='heli'){o.top.position.set(((t.hx||t.x)-t.x)/1.65,(HOV+70-WH)/1.65,((t.hy||t.y)-t.y)/1.65);o.top.rotation.set(-.18,-(t.hd||0),0,'YXZ')}else if(t.type==='drone')o.top.position.set(0,Math.sin(T.value*2.3+t.x)*1.1,0);else o.top.position.set(-Math.cos(o.rot)*k,0,Math.sin(o.rot)*k)}}}
 
  const WM=[null,null,null],rub=[];
