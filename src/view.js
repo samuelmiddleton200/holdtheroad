@@ -237,8 +237,9 @@ export function makeView({HOV,WALLX,canvas,W,H}){
   const o=mesh(m,18);o.position.set(HQ[0],-.5,HQ[1]);o.rotation.y=-HP;o.scale.setScalar(.84);S.add(o);
   const d=new Mod();crate(d,HQ[0]-8,0,H*.8,11,undefined,.2);crate(d,HQ[0]+6,0,H*.84,9,'#66714a',-.3);crate(d,HQ[0]-7,8.8,H*.8,7,'#66714a',.5);for(let i=0;i<4;i++)barrel(d,HQ[0]+22+(i%2)*6.4,H*.76+i*4,i%3?'#5d6d40':'#a04a2c');
   d.add(prism([[-19,0],[19,0],[0,20]],44,.5),'#7c8450',[HQ[0]-6,0,H*.05]).add(box(9,11,1,.3),'#2b2a1c',[HQ[0]-6,5,H*.05+22]);d.mod(truck('#5f6d40','#8a8a58'),[HQ[0]-2,0,H*1.02],[0,.5,0],1.1);S.add(mesh(d));
-  const fc=document.createElement('canvas');fc.width=128;fc.height=80;const x=fc.getContext('2d');x.fillStyle='#d9d2b4';x.fillRect(0,0,128,80);x.fillStyle='#46582c';x.fillRect(0,0,128,24);x.fillRect(0,56,128,24);x.beginPath();for(let i=0;i<10;i++){const a=-HP+i*Math.PI/5,r=i%2?5:13;x.lineTo(64+Math.cos(a)*r,41+Math.sin(a)*r)}x.fill();
-  flag=new THREE.Mesh(new THREE.PlaneGeometry(22,13,14,1),new THREE.MeshStandardMaterial({map:tex(fc,1),side:THREE.DoubleSide,roughness:.9}));flag.castShadow=true;flag.position.set(HQ[0]+29,31,HQ[1]-24);S.add(flag);
+  const fc=document.createElement('canvas');// US flag: 13 stripes, 50 stars, real proportions
+  fc.width=760;fc.height=400;const x=fc.getContext('2d');for(let i=0;i<13;i++){x.fillStyle=i%2?'#ffffff':'#b31942';x.fillRect(0,i*400/13,760,400/13+1)}x.fillStyle='#0a3161';x.fillRect(0,0,304,400*7/13);x.fillStyle='#ffffff';for(let r=0;r<9;r++)for(let c=0;c<(r%2?5:6);c++){const X=304*(1+2*c+r%2)/12,Y=400*7/13*(r+1)/10;x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?4.7:12.3;x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}x.fill()}
+  flag=new THREE.Mesh(new THREE.PlaneGeometry(24.7,13,20,1).translate(1.35,0,0),new THREE.MeshStandardMaterial({map:tex(fc,1),side:THREE.DoubleSide,roughness:.9}));flag.castShadow=true;flag.position.set(HQ[0]+29,31,HQ[1]-24);S.add(flag);
   }
 
  /* ---- enemies, drawn in batches ---- */
