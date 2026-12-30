@@ -24,8 +24,8 @@ const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:
 const EN={grunt:['red troops',3.6,3,.25],runner:['yellow bombers',6.8,8,.5],truck:['troop trucks',7,8,2],heli:['choppers',12,14,3.75],tank:['tanks',2.8,18,6.25],heavy:['heavy tanks',2,28,8.75],boss:['war machines',1.8,40,12.5]};
 const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2}};
 const E={},UNIT=10*3.6*Math.sqrt(3);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:{grunt:16,runner:11.5,truck:63,heli:111,tank:673,heavy:1370,boss:1976}[k],sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
-const PERK={cash:{n:'War chest',d:'+$40 starting cash'},dmg:{n:'Better ammo',d:'+8% damage for everyone'},pay:{n:'Hazard pay',d:'+6% cash from kills'},life:{n:'Thicker walls',d:'+12% wall health'}};
-const PCOST=[6,12,20,32,48],WIN=100,SUP=[0,10,22,36,52,70],SUPC=[110,175,275,425,600];
+const PERK={cash:{n:'War chest',d:'+$50 starting cash'},dmg:{n:'Better ammo',d:'+5% damage for all troops'},pay:{n:'Hazard pay',d:'+5% chance a kill pays double'},life:{n:'Thicker walls',d:'+15% wall health'}};
+const PCOST=[10,20,40,75],WIN=100,SUP=[0,10,22,36,52,70],SUPC=[110,175,275,425,600];
 const BUD=[8,10,13,16,20,25,31,39,50,63,75,89,107,126,148,173,204,236,267,295,324,351,383,421,470,527,594,662,730,792,849,906,967,1037,1123,1220,1328,1444,1564,1683,1801,1921,2039,2155,2276,2407,2554,2717,2898,3097,3316,3542,3783,4034,4292,4560,4836,5120,5411,5711,6021,6342,6677,7022,7397,7782,8198,8634,9093,9582,10084,10600,11126,11653,12188,12736,13306,13899,14507,15137,15782,16445,17124,17821,18541,19278,20018,20748,21436,22088,22681,23242,23784,24308,24828,25367,25904,26459,27020,27580,28159,28744,29339,29942,30563,31184,31811,32458,33104,33768,34432,35114,35806,36508,37218,37939,38669,39408,40157,40915,41697,42476,43279,44077,44901,45735,46581,47437,48304,49183,50074,50975,51905,52831,53786,54737,55719,56714,57721,58743,59780,60832,61897,62979,64096,65209,66359,67507,68691,69895,71119,72361,73624,74909,76236,77565,78916,80314,81739,83189,84645,86151,87687,89277,90877,92510,94202,95907,97675,99483,101333,103226,105165,107152,109189,111278,113450,115650,117940,120293,122712,125200,127761,130397,133145,135945,138864,141843,144951,148160,151476,154902,158446,162148,165942,169908,173978,178234,182646,187221],budget=w=>.25*(w<=200?BUD[w-1]:Math.round(BUD[199]*Math.pow(1.03,w-200)));
 const income=w=>Math.round(60+2.2*w);
 // set prices: what each enemy pays when killed, in every round. The first 10 rounds pay $20 extra for clearing them
@@ -54,17 +54,19 @@ const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
 let parts=[],tracers=[],pops=[],shells=[],fires=[],falls=[],flash={x:0,y:0,i:0},shake=0,snap=null;
 try{const s=JSON.parse(localStorage.getItem(KEY)),o=JSON.parse(localStorage.getItem('holdtheroad4')||localStorage.getItem('holdtheroad3')||localStorage.getItem('holdtheroad2')||localStorage.getItem('holdtheroad1'));if(s&&s.meta){meta=Object.assign(meta,s.meta);snap=s.run}else if(o&&o.meta){meta=Object.assign(meta,o.meta,{best:0,won:0})}}catch(e){}
+// new permanent upgrades: hand back what was spent on the old ones, once
+if(!meta.pv){for(const k in meta.perk){for(let i=0;i<meta.perk[k];i++)meta.medals+=[6,12,20,32,48][i]||0;meta.perk[k]=0}meta.pv=2;store()}
 function store(){try{localStorage.setItem(KEY,JSON.stringify({meta,run:snap}))}catch(e){}}
-const wmax=l=>Math.round(WHP[l]*(1+meta.perk.life*.12));
+const wmax=l=>Math.round(WHP[l]*(1+meta.perk.life*.15));
 function takeSnap(){snap={seed:RSEED,wave:G.wave,cash:G.cash,kills:G.kills,won:G.won,sup:G.sup,w:G.w.map(w=>w&&[w.lv,w.hp]),tw:G.tw.map(t=>[t.wall,t.cell,t.type,t.lv,t.br,t.spent,t.tm])};store()}
 function mk(wall,cell,type,lv,br,spent,tm=+(type==='sniper'||!!T[type].big)){return{tm,wall,cell,type,size:T[type].size,lv,br,spent,x:WALLX[wall]-2,y:(cell+T[type].size/2)*CW,cd:R(0,.4),ang:0,rec:0,s:null,ph:R(0,6)}}
 const takenBy=(w,c)=>G.tw.find(t=>t.wall===w&&c>=t.cell&&c<t.cell+t.size);
 function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(let k=a;k<a+n;k++)if(takenBy(w,k))ok=0;const d=Math.abs(a+(n-1)/2-c);if(ok&&d<bd){bd=d;b=a}}return b}
-function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*40,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
- if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:w[1],fl:0});G.tw=f.tw.map(a=>mk(...a))}
+function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*50,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
+ if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:Math.min(w[1],wmax(w[0])),fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
 function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4){if(b.yd>=90)s.dmg*=1.3;else{s.dmg*=1.2;s.range*=1.1}}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
-function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.08}}
+function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.05}}
 const upCost=t=>R5(T[t.type].cost*[0,.06,.075,.125,9][t.lv]),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
 const repCost=i=>{const w=G.w[i];const m=w?(wmax(w.lv)-w.hp)*[0,.18,.12,.08][w.lv]:0;return m>1?Math.max(5,R5(m)):0},repAll=()=>repCost(0)+repCost(1)+repCost(2);
@@ -85,7 +87,7 @@ function gone(e){G.live[e.w]--;if(G.live[e.w]<=0){delete G.live[e.w];cleared(e.w
 function cleared(w){if(G.over)return;let c=Math.round(income(w)*.5)+EARLY(w)+SUP[G.sup];for(const t of G.tw)c+=t.s.inc||0;G.cash+=c;pop(0,0,'+$'+c+' wave pay',0,1);snd('cash');for(const q of G.w)if(q)q.hp=Math.min(wmax(q.lv),q.hp+wmax(q.lv)*.08);
  if(w===WIN&&!G.won){G.won=1;return end(true)}save();ui()}
 function kill(e,t,free){if(e.dead)return;e.dead=1;e.ft=e.ft0=e.e.r<9?1.5:e.k==='heli'?.8:3;e.fl=0;const air=e.e.air;
- if(!free){G.kills++;const p=e.pv*(1+meta.perk.pay*.06);G.cash+=p;if(p>=1)pop(e.x,e.y,'+$'+Math.round(p),air?view.HA+10:22)}
+ if(!free){G.kills++;const x2=Math.random()<meta.perk.pay*.05,p=e.pv*(x2?2:1);G.cash+=p;if(p>=1)pop(e.x,e.y,(x2?'2× ':'')+'+$'+Math.round(p),air?view.HA+10:22)}
  if(!free||e.e.r>9)falls.push(e);
  if(e.e.r>9){{const z={truck:38,tank:46,heavy:58,boss:85,heli:42}[e.k];fireBoom(e.x,e.y,z,air?view.HA:8,1);if(!air)dirtBoom(e.x,e.y,z*.45);}if(!air)view.scorch(e.x,e.y,e.e.r*1.3);snd('boom');shake=Math.max(shake,e.k==='boss'?12:3)}
  else for(let i=0;i<3;i++)puff(e.x+R(-4,4),e.y+R(-4,4),2,{r:4,r2:13,l:.7,c:'#a08a68',a:.45,vh:7});gone(e)}
@@ -215,11 +217,12 @@ function draw(ms){if(!G)return;view.render({time,tw:G.tw,walls:G.w,en:G.en,falls
  for(const t of G.tw){const q=P2(t.x-20,t.y+Math.min(15,t.size*CW/2-2),WH-1),on=sel&&sel.t===t;X.strokeStyle='rgba(25,20,8,.7)';X.lineWidth=2;X.fillStyle=on?'#fff':'#f6c84f';if(t.lv<4)for(let i=0;i<t.lv;i++){X.beginPath();X.arc(q[0]+(i-(t.lv-1)/2)*6.5,q[1],2.1,0,TAU);X.stroke();X.fill()}else{X.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.4:5.4;X.lineTo(q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}X.closePath();X.stroke();X.fill()}}
  for(const e of G.en)if(e.hp<e.max){const q=P2(e.x,e.y,e.e.air?view.HA+30:e.k==='boss'?68:e.e.r>9?40:23),w=e.k==='boss'?52:e.e.r>9?32:12,h=e.e.r>9?3.4:2.2;X.fillStyle='rgba(18,15,8,.7)';X.fillRect(q[0]-w/2-1,q[1]-1,w+2,h+2);X.fillStyle=e.hp/e.max>.4?'#ffb05a':'#f0693a';X.fillRect(q[0]-w/2,q[1],w*Math.max(0,e.hp/e.max),h)}
  for(const p of pops){X.globalAlpha=Math.min(1,p.l*2.5);const q=p.big?[cw*.6,ch*.36-p.r]:P2(p.x,p.y,p.h+p.r);txt(p.s,q[0],q[1],p.big?22:13,'#ffe08a',p.big?800:700)}X.globalAlpha=1}
-let rot=0,VW=1,VH=1;function fit(){VW=innerWidth;VH=innerHeight;
+let fitted=0,rot=0,VW=1,VH=1;function fit(){VW=innerWidth;VH=innerHeight;
  // the home screen app on iPhone can report a height that is too short, so trust the real screen there
  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),land=VW>VH;VW=land?b:a;VH=land?a:b}
  rot=VH>VW;const a=$('app');a.classList.toggle('rot',!!rot);a.style.width=(rot?VH:VW)+'px';a.style.height=(rot?VW:VH)+'px';a.style.transform=rot?'translateX('+VW+'px) rotate(90deg)':'';
- const s=$('stage');cw=s.clientWidth;ch=s.clientHeight;if(!cw||!ch)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=cw*dpr;cv.height=ch*dpr;view.fit(cw,ch)}
+ document.documentElement.style.minHeight=document.body.style.minHeight=VH+'px';
+ const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min(3,devicePixelRatio||1);if(!w||!h||w===cw&&h===ch&&d===dpr&&fitted)return;fitted=1;cw=w;ch=h;dpr=d;cv.width=cw*dpr;cv.height=ch*dpr;view.fit(cw,ch)}
 /* ---------- interface ---------- */
 let sig='';
 function hud(){$('cash').textContent='$'+Math.floor(G.cash).toLocaleString();$('wave').textContent='Wave '+(G.wave<=WIN&&!G.won?G.wave+'/'+WIN:G.wave);
@@ -255,19 +258,20 @@ cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clien
  if(b==null)sel=null;ui()});
 $('go').onclick=()=>{if(!paused&&(!G.wave||G.hold)){G.hold=0;nextWave()}};$('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'};
 const mutei=()=>$('snd').textContent=meta.mute?'🔇':'🔊';$('snd').onclick=()=>{meta.mute=+!meta.mute;mutei();store()};mutei();$('menu').onclick=()=>home();
-const done=()=>Math.max(0,G.wave-Object.keys(G.live).length),medalsNow=()=>done()+Math.floor(done()/10)*6;let lastScreen=()=>{};
+const done=()=>Math.max(0,G.wave-Object.keys(G.live).length),medalsNow=()=>{const k=Math.floor(G.wave/10);return k*(k+1)/2},md=n=>n+(n===1?' medal':' medals');let lastScreen=()=>{};
 function show(title,text,btns){paused=true;const o=$('ov'),y=o.scrollTop;o.innerHTML='';const b=document.createElement('div');b.className='box';const l=document.createElement('div'),r=document.createElement('div');l.innerHTML='<h1>'+title+'</h1><p>'+text+'</p>';for(const[t,f,a]of btns)l.append(btn('big'+(a?' alt':''),t,f));
  const h=document.createElement('div');h.className='mh';h.innerHTML='<span>Permanent upgrades</span><span>'+meta.medals+' medals</span>';r.append(h);
- for(const k in PERK){const v=meta.perk[k],c=PCOST[v];r.append(btn('perk'+(c==null||meta.medals<c?' no':''),'<div><strong>'+PERK[k].n+' '+v+'/5</strong>'+PERK[k].d+'</div><b>'+(c==null?'Max':c+' medals')+'</b>',()=>{if(c==null||meta.medals<c)return snd('no');meta.medals-=c;meta.perk[k]++;snd('up');store();lastScreen()}))}
+ for(const k in PERK){const v=meta.perk[k],c=PCOST[v];r.append(btn('perk'+(c==null||meta.medals<c?' no':''),'<div><strong>'+PERK[k].n+' '+v+'/4</strong>'+PERK[k].d+'</div><b>'+(c==null?'Max':c+' medals')+'</b>',()=>{if(c==null||meta.medals<c)return snd('no');meta.medals-=c;meta.perk[k]++;snd('up');store();lastScreen()}))}
  b.append(l,r);o.append(b);$('app').classList.add('menu');o.scrollTop=y}
 function play(){$('app').classList.remove('menu');paused=false;restat();ui()}
 function start(){newRun();play()}
-function home(){lastScreen=home;const a=G&&!G.over&&(G.wave>0||G.tw.length);show('Hold the Road','Their army comes from the right. Put your elites on the wall, build up to 3 walls, and don’t let the back one fall. Waves come nonstop. Beat 100 waves to win, then keep going forever.'+(meta.best?' Best so far: wave '+meta.best+'.':''),a?[['Keep playing',play],['Retreat for '+medalsNow()+' medals',()=>end(false,true),1]]:[['Start',start]])}
+function home(){lastScreen=home;const a=G&&!G.over&&(G.wave>0||G.tw.length);show('Hold the Road','Their army comes from the right. Put your elites on the wall, build up to 3 walls, and don’t let the back one fall. Waves come nonstop. Beat 100 waves to win, then keep going forever.'+(meta.best?' Best so far: wave '+meta.best+'.':''),a?[['Keep playing',play],['Retreat for '+md(medalsNow()),()=>end(false,true),1]]:[['Start',start]])}
 let end=(win,quit)=>{const w=win?WIN:done();meta.best=Math.max(meta.best,w);
- if(win){meta.won++;meta.medals+=30;takeSnap();snd('up');lastScreen=()=>show('You beat the game','All 100 waves held, plus 30 medals. From here the waves are random and never end. How far can you get?',[['Keep going',play],['Retreat for '+medalsNow()+' more',()=>end(false,true),1]]);return lastScreen()}
- const got=medalsNow();G.over=1;meta.medals+=got;snap=null;store();lastScreen=()=>show(quit?'Fell back':'Back wall fell','You cleared '+w+' waves and earned '+got+' medals.',[['Go again',start]]);lastScreen()};
+ if(win){meta.won++;takeSnap();snd('up');lastScreen=()=>show('You beat the game','All 100 waves held. From here the waves are random and never end. How far can you get?',[['Keep going',play],['Retreat for '+md(medalsNow()),()=>end(false,true),1]]);return lastScreen()}
+ const got=medalsNow();G.over=1;meta.medals+=got;snap=null;store();lastScreen=()=>show(quit?'Fell back':'Back wall fell','You cleared '+w+' waves and earned '+md(got)+'. '+'Every 10 waves you reach pays more medals than the last 10.',[['Go again',start]]);lastScreen()};
 let lt=0;function frame(t){const ms=t-lt,dt=Math.min(.05,ms/1000||0);lt=t;if(!paused&&G){for(let i=0;i<speed&&!paused;i++){time+=dt;update(dt);fx(dt)}hud()}draw(ms);requestAnimationFrame(frame)}
 function boot(){try{view=makeView({HOV,WALLX,canvas:$('gl'),W,H})}catch(e){$('load').textContent='This needs 3D graphics, and they are not available in this viewer. Open it in Safari.';console.error(e);return}
- ICON=view.icons(Object.keys(T));newRun(snap||undefined);fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{for(const t of[60,300,800])setTimeout(fit,t)});new ResizeObserver(fit).observe($('stage'));draw(16);$('load').remove();home();requestAnimationFrame(frame)}
-$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();store();location.reload()});setTimeout(boot,60);
+ ICON=view.icons(Object.keys(T));newRun(snap||undefined);fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{for(const t of[60,300,800])setTimeout(fit,t)});new ResizeObserver(fit).observe($('stage'));for(const t of[60,300,800])setTimeout(fit,t);if(window.visualViewport)visualViewport.addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,100)});draw(16);$('load').remove();home();requestAnimationFrame(frame)}
+$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();store();location.reload()});// wait a moment for the newest version check, so the game never reloads after it is on screen
+Promise.race([window.HTRV||0,new Promise(r=>setTimeout(r,1500))]).then(go=>{window.HTRB=1;if(go!=='reload')setTimeout(boot,60)});
 if(location.hash==='#t')window.HTR={ev:s=>eval(s)};

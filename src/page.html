@@ -15,9 +15,10 @@
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root{--ink:#f3efdc;--dim:#b8bc9a;--bg:#23291b;--card:#343c27;--card2:#424c31;--gold:#f2c14b}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:14px;touch-action:manipulation}
-#app{position:fixed;left:0;top:0;width:100vw;height:100vh;display:flex;flex-direction:column;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}
-#app.rot{transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--b:env(safe-area-inset-left);--t:env(safe-area-inset-right)}
+html{min-height:calc(100% + env(safe-area-inset-top))}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:14px;touch-action:manipulation}
+#app{position:absolute;overflow:hidden;left:0;top:0;width:100vw;height:100vh;display:flex;flex-direction:column;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right);--b:env(safe-area-inset-bottom);--t:env(safe-area-inset-top)}
+#app.rot{transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--l:env(safe-area-inset-top);--r:max(env(safe-area-inset-bottom),env(safe-area-inset-top));--b:env(safe-area-inset-left);--t:env(safe-area-inset-right)}
 button{font:inherit;color:inherit;border:0;border-radius:8px;background:var(--card2);touch-action:manipulation;cursor:pointer}
 button:active{filter:brightness(1.2)}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
@@ -69,8 +70,9 @@ button:active{filter:brightness(1.2)}
 <div id="load">Building the battlefield…</div>
 <script>
 // load the newest version by itself; saves are kept
-(()=>{const me='BUILDID';let busy=0;const look=async()=>{if(busy||location.protocol==='file:')return;busy=1;try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const me='(\d+)'/);if(m&&+m[1]>+me&&!location.search.includes(m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}busy=0};
-look();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('app').classList.contains('menu'))look()})})();
+(()=>{const me='BUILDID';let busy=0;const look=async()=>{if(busy||location.protocol==='file:')return;busy=1;let r=0;try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
+if(/^\d+$/.test(v)&&+v>+me&&!location.search.includes(v)&&(!window.HTRB||document.getElementById('app').classList.contains('menu')&&again)){r='reload';location.replace(location.pathname+'?v='+v)}}catch(e){}busy=0;return r};
+let again=0;window.HTRV=look();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('app').classList.contains('menu')){again=1;look()}})})();
 </script>
 <script>/*JS*/</script>
 </body>
