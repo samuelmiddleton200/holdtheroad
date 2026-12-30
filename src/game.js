@@ -9,7 +9,7 @@ const T={
  mg:{n:'.50 Cal',size:2,cost:260,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.'},
  mortar:{n:'Mortar',size:2,cost:350,dmg:60,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
  sniper:{n:'Sniper',size:2,cost:450,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.'},
- gren:{n:'Grenadier',size:2,cost:500,dmg:22,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.'},
+ gren:{n:'Grenadier',size:2,cost:500,dmg:35,rate:3,mag:32,rel:6,yd:50,air:1,splash:33,desc:'Best against crowds.'},
  jav:{n:'Javelin',size:2,cost:500,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for heavy targets.'},
  how:{n:'Howitzer',size:3,cost:600,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything.'},
  gat:{n:'Gatling',size:3,cost:900,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'A wall of bullets.'},
@@ -63,7 +63,7 @@ function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(le
 function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*40,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:w[1],fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
-function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4){s.dmg*=1.1;s.mag=1e9;s.rel=0}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
+function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.15;if(lv>2)s.dmg*=1.2;if(lv===4){s.dmg*=1.1;s.rel/=2}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.08}}
 const upCost=t=>R5(T[t.type].cost*[0,.06,.075,.125,9][t.lv]),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
@@ -235,10 +235,10 @@ function buyBtn(){const[w,c]=sel.slot,k=sel.pick,b=T[k],room=fitAt(w,c,b.size)>=
 function panel(){$('side').style.display='none';$('buy').style.display='none';const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
  if(sel&&sel.slot){if(!sel.pick)sel.pick=lastPick;const[w,c]=sel.slot;for(const k in T){const b=T[k],room=fitAt(w,c,b.size)>=0;P.append(btn('unit'+(room?no(b.cost):' no')+(sel.pick===k?' on':''),'<img alt="" src="'+ICON[k]+'"><span>'+b.n+'<b>$'+b.cost+'</b><i>'+(room?b.size+(b.size>1?' spaces':' space'):'No room')+'</i></span>',()=>{lastPick=sel.pick=k;ui()}))}stats(sel.pick,T[sel.pick].n,stat(sel.pick,1));buyBtn();return}
  if(sel&&sel.t){const t=sel.t,b=T[t.type],s=t.s,cl=x=>Math.max(1,Math.min(10,Math.round(x))),c=upCost(t);
-  P.append(info(t.lv===4?b.n+' MAX':b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?'Unlimited ammo.':b.desc)));
+  P.append(info(t.lv===4?b.n+' MAX':b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?'Reloads twice as fast.':b.desc)));
   stats(t.type,t.lv===4?b.n+' MAX':b.n,s);
   if(t.lv<3)P.append(btn('opt'+no(c),'<strong>Upgrade <b>$'+c+'</b></strong>+'+(t.lv===1?15:20)+'% damage',()=>upgrade(t)));
-  else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>Unlimited ammo <b>$'+c+'</b></strong>Never reloads, +10% damage',()=>upgrade(t)));
+  else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>Fast reload <b>$'+c+'</b></strong>Half the reload time, +10% damage',()=>upgrade(t)));
   P.append(btn('sell','Sell<small>+$'+sellFor(t)+'</small>',()=>sell(t)));return}
  if(sel&&sel.wall!=null){const i=sel.wall,w=G.w[i];if(!w){P.append(info(WNAME[i],'12 more spaces for troops, closer to the fight. The enemy has to break it first.'),btn('opt'+no(WCOST[i]),'<strong>Build wall <b>$'+WCOST[i]+'</b></strong>'+wmax(G.w[0].lv)+' health',()=>buildWall(i)));return}
   P.append(info(WNAME[i],WLN[w.lv]+'<br>'+Math.ceil(w.hp)+' / '+wmax(w.lv)+' health'));if(w.lv<3)P.append(btn('opt'+no(WUP[w.lv]),'<strong>'+WLN[w.lv+1]+' <b>$'+WUP[w.lv]+'</b></strong>'+'All walls: '+wmax(w.lv+1)+' health',()=>upWall()));const c=repCost(i);P.append(btn('opt'+(c?'':' no'),'<strong>Repair <b>'+(c?'$'+c:'')+'</b></strong>'+(c?'Back to full health':'No damage'),()=>repair([i])));return}
