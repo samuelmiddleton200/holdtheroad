@@ -6,17 +6,17 @@ const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,52
 /* ---------- your elites ---------- */
 const T={
  rifle:{n:'Rifle Squad',size:1,cost:60,dmg:3,rate:4,mag:30,rel:4,yd:30,air:1,desc:'Four soldiers for any small gap.',ev:['SEAL Team','6 elite soldiers instead of 4',s=>{s.rate=6;s.mag=45}]},
- mg:{n:'.50 Cal',size:2,cost:140,dmg:5,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.',ev:['Minigun','Fires 50% faster, bigger magazine',s=>{s.rate=12;s.mag=150}]},
- mortar:{n:'Mortar',size:2,cost:200,dmg:60,rate:.5,mag:6,rel:4,yd:70,arc:1,splash:34,desc:'Drops shells on groups. No air.',ev:['Auto-Mortar','9 shells in the time of 6',s=>{s.rate=.75;s.mag=9}]},
- sniper:{n:'Sniper',size:2,cost:250,dmg:60,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.',ev:['Railgun','Goes through and hits a second enemy',s=>{s.rail=1}]},
- gren:{n:'Grenadier',size:2,cost:275,dmg:22,rate:3,mag:32,rel:6,yd:50,splash:20,desc:'Automatic grenades. No air.',ev:['Grenade Turret','Belt-fed, faster reload',s=>{s.rate=4.5;s.rel=4}]},
- jav:{n:'Javelin',size:2,cost:300,dmg:300,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for armor and choppers.',ev:['Missile Turret','Loads itself, reload drops to 5 sec',s=>{s.rel=5}]},
- how:{n:'Howitzer',size:3,cost:350,dmg:300,rate:1,mag:1,rel:6,yd:100,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything. No air.',ev:['Cluster Cannon','Each shell splits into 3 blasts',s=>{s.dmg*=.5;s.split=3}]},
- gat:{n:'Gatling',size:3,cost:575,dmg:8,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,airf:1,desc:'Shreds choppers first, then everything.',ev:['Laser Cannon','Nonstop beam, never reloads',s=>{s.dmg*=171/200;s.rel=0;s.laser=1}]},
- tank:{n:'Abrams',size:4,cost:850,dmg:600,rate:1,mag:1,rel:2.5,yd:80,pierce:1,splash:22,big:1,desc:'Parked on the wall. No air.',ev:['Fortress Tank','Roof gunner handles foot soldiers',s=>{s.x2={dmg:10.6*1.38,every:.125,foot:1}}]},
- drone:{n:'Drones',size:2,cost:900,dmg:200,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.',ev:['Drone Swarm','6 drones, launching faster',s=>{s.rate=1.5;s.mag=6}]},
- himars:{n:'HIMARS',size:4,cost:1350,dmg:500,rate:1.5,mag:6,rel:10,yd:100,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field. No air.',ev:['Cruise Missiles','One 4,500-damage missile at a time',s=>{s.dmg*=9;s.rate=1;s.mag=1;s.rel=13;s.splash=98}]},
- heli:{n:'Apache',size:4,cost:1800,dmg:40,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.',ev:['AC-130','Circles the field with a huge cannon',s=>{s.x2={dmg:800*1.38,every:5}}]}
+ mg:{n:'.50 Cal',size:2,cost:130,dmg:5,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.',ev:['Minigun','Fires 50% faster, bigger magazine',s=>{s.rate=12;s.mag=150}]},
+ mortar:{n:'Mortar',size:2,cost:175,dmg:60,rate:.5,mag:6,rel:4,yd:70,arc:1,splash:34,desc:'Drops shells on groups. No air.',ev:['Auto-Mortar','9 shells in the time of 6',s=>{s.rate=.75;s.mag=9}]},
+ sniper:{n:'Sniper',size:2,cost:225,dmg:60,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.',ev:['Railgun','Goes through and hits a second enemy',s=>{s.rail=1}]},
+ gren:{n:'Grenadier',size:2,cost:250,dmg:22,rate:3,mag:32,rel:6,yd:50,splash:20,desc:'Automatic grenades. No air.',ev:['Grenade Turret','Belt-fed, faster reload',s=>{s.rate=4.5;s.rel=4}]},
+ jav:{n:'Javelin',size:2,cost:250,dmg:300,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for armor and choppers.',ev:['Missile Turret','Loads itself, reload drops to 5 sec',s=>{s.rel=5}]},
+ how:{n:'Howitzer',size:3,cost:300,dmg:300,rate:1,mag:1,rel:6,yd:100,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything. No air.',ev:['Cluster Cannon','Each shell splits into 3 blasts',s=>{s.dmg*=.5;s.split=3}]},
+ gat:{n:'Gatling',size:3,cost:450,dmg:8,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,airf:1,desc:'Shreds choppers first, then everything.',ev:['Laser Cannon','Nonstop beam, never reloads',s=>{s.dmg*=171/200;s.rel=0;s.laser=1}]},
+ tank:{n:'Abrams',size:4,cost:600,dmg:600,rate:1,mag:1,rel:2.5,yd:80,pierce:1,splash:22,big:1,desc:'Parked on the wall. No air.',ev:['Fortress Tank','Roof gunner handles foot soldiers',s=>{s.x2={dmg:10.6*1.38,every:.125,foot:1}}]},
+ drone:{n:'Drones',size:2,cost:625,dmg:200,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.',ev:['Drone Swarm','6 drones, launching faster',s=>{s.rate=1.5;s.mag=6}]},
+ himars:{n:'HIMARS',size:4,cost:825,dmg:500,rate:1.5,mag:6,rel:10,yd:100,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field. No air.',ev:['Cruise Missiles','One 4,500-damage missile at a time',s=>{s.dmg*=9;s.rate=1;s.mag=1;s.rel=13;s.splash=98}]},
+ heli:{n:'Apache',size:4,cost:975,dmg:40,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.',ev:['AC-130','Circles the field with a huge cannon',s=>{s.x2={dmg:800*1.38,every:5}}]}
 };
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
