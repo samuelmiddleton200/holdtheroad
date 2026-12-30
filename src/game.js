@@ -16,7 +16,7 @@ const T={
  tank:{n:'Abrams',size:4,cost:875,dmg:850,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'Parked on the wall.'},
  drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Four attack drones.'},
  himars:{n:'HIMARS',size:4,cost:975,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'6 rockets anywhere on the field.'},
- heli:{n:'Apache',size:4,cost:1750,dmg:55,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.'}
+ heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'Hovers over its own helipad.'}
 };
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
