@@ -7,9 +7,9 @@ const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,52
 const T={
  rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers for any small gap.'},
  mg:{n:'.50 Cal',size:1,cost:300,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'Mows down soldiers.'},
- mortar:{n:'Mortar',size:2,cost:160,dmg:60,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
+ mortar:{n:'Mortar',size:2,cost:160,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Drops shells on groups.'},
  sniper:{n:'Sniper',size:1,cost:550,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Picks the toughest target.'},
- gren:{n:'Grenadier',size:2,cost:210,dmg:22,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.'},
+ gren:{n:'Grenadier',size:2,cost:210,dmg:44,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Automatic grenades.'},
  jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'One huge missile for heavy targets.'},
  how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'Giant shell, reaches everything.'},
  gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'A wall of bullets.'},
