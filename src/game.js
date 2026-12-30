@@ -183,10 +183,12 @@ function ui(){sig='';hud()}
 function btn(cls,html,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
 function info(h,t){const d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+h+'</h3>'+t;return d}
 const no=c=>G.cash<c?' no':'';
-function panel(){const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
+function side(name,rows){$('side').innerHTML='<h3>'+name+'</h3>'+rows.map(([l,n,bad])=>{const h=Math.round((bad?10-n:n-1)/9*120);return '<div class="sr"><span>'+l+'</span><div class="sl" style="--c:hsl('+h+' 78% 48%)">'+Array.from({length:10},(_,i)=>'<i'+(i<n?' class="f"':'')+'></i>').join('')+'</div><b>'+n+'</b></div>'}).join('');$('side').style.display='block'}
+function panel(){$('side').style.display='none';const P=$('panel'),sl=P.scrollLeft,was=P._k,k0=sel&&sel.slot?'s':'';P._k=k0;P.innerHTML='';if(k0&&was)requestAnimationFrame(()=>{P.scrollLeft=sl});
  if(sel&&sel.slot){const[w,c]=sel.slot;for(const k in T){const b=T[k],room=fitAt(w,c,b.size)>=0;P.append(btn('unit'+(room?no(b.cost):' no'),'<img alt="" src="'+ICON[k]+'"><span>'+b.n+'<b>$'+b.cost+'</b><i>'+(room?b.size+(b.size>1?' spaces':' space'):'No room')+'</i></span>',()=>buy(w,c,k)))}return}
  if(sel&&sel.t){const t=sel.t,b=T[t.type],s=t.s,cl=x=>Math.max(1,Math.min(10,Math.round(x))),c=upCost(t);
-  P.append(info(t.lv===4?b.ev[0]:b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?b.ev[1]:b.desc)+'<br>Range '+cl(b.yd/10)+' · Fire rate '+cl(2+2.4*Math.log2(s.rate))+' · Reload '+cl(11-s.rel)+' · Space '+[0,10,8,6,4][b.size]));
+  P.append(info(t.lv===4?b.ev[0]:b.n+(t.lv>1?' +'+(t.lv-1):''),(t.lv===4?b.ev[1]:b.desc)));
+  side(t.lv===4?b.ev[0]:b.n,[['Damage',cl(1+1.18*Math.log2(s.dmg/3))],['Range',cl(s.range/YD/10)],['Fire rate',cl(2+2.4*Math.log2(s.rate))],['Cooldown',cl(s.rel),1],['Space',[0,1,4,7,10][b.size],1]]);
   if(t.lv<3)P.append(btn('opt'+no(c),'<strong>Upgrade <b>$'+c+'</b></strong>+'+(t.lv===1?15:20)+'% damage',()=>upgrade(t)));
   else if(t.lv===3)P.append(btn('opt'+no(c),'<strong>'+b.ev[0]+' <b>$'+c+'</b></strong>'+b.ev[1],()=>upgrade(t)));
   P.append(btn('sell','Sell<br>$'+sellFor(t),()=>sell(t)));return}

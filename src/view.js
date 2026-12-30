@@ -170,7 +170,7 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  const X0=-170,X1=W+260,Y0=-260,Y1=H+110,GW=X1-X0,GH=Y1-Y0,HQ=[24,H*.42];
  const TRK=[H*.22,H*.5,H*.78],ty=(k,x)=>TRK[k]+Math.sin(x/85+k*2.1)*5;
  const gw=Math.ceil(GW/3)+2,ghh=Math.ceil(GH/3)+2;
- const rd=(x,y)=>x>WALLX[2]+30?Math.min(Math.abs(y-ty(0,x)),Math.abs(y-ty(1,x)),Math.abs(y-ty(2,x))):99;
+ const rd=()=>99;
  const pd=(x,y)=>{let b=1e9;if(y>-22&&y<H+22)for(const w of WALLX)b=Math.min(b,Math.abs(x-w)-32);return Math.min(b,Math.hypot((x-HQ[0])*1.2,y-HQ[1])-44)};
  const CR=[];for(let i=0;i<900&&CR.length<24;i++){const x=rnd(WALLX[1],X1-30),y=rnd(-40,H+40),s=rnd(8,21);if(pd(x,y)>s*1.3&&CR.every(c=>Math.hypot(c[0]-x,c[1]-y)>(c[2]+s)*1.5))CR.push([x,y,s])}
  const crat=(x,y)=>{let h=0;for(const c of CR){const dx=x-c[0],dy=y-c[1];if(Math.abs(dx)>c[2]*1.7||Math.abs(dy)>c[2]*1.7)continue;const d=Math.hypot(dx,dy)/c[2];if(d<1.7)h+=c[2]*(d<1?-.2*(1-d*d)+.07*d*d:.07*(1-sst(1,1.7,d)))}return h};
@@ -190,7 +190,7 @@ export function makeView({HOV,WALLX,canvas,W,H}){
    const a=sst(.36,.62,n1),dry=sst(.5,.72,fbm(x/38+80,y/38+3,3));
    let r=lerp(62,96,a),g=lerp(78,106,a),b=lerp(34,46,a);r=lerp(r,142,dry*.62);g=lerp(g,128,dry*.62);b=lerp(b,72,dry*.62);
    let f=.68+n2*.42+n3*.2;let h=n2*1.2+n3*.55;
-   let q=99,lat=99,al=x;if(x>WALLX[2]+30){for(let z=0;z<3;z++){const v=y-ty(z,x);if(Math.abs(v)<Math.abs(lat))lat=v}q=Math.abs(lat)}
+   let q=99,lat=99,al=x;if(0){for(let z=0;z<3;z++){const v=y-ty(z,x);if(Math.abs(v)<Math.abs(lat))lat=v}q=Math.abs(lat)}
    const dirt=Math.max((1-sst(12,22,q+(n2-.5)*20+(n4-.5)*6))*.92,dirtAt(x+(n2-.5)*16,y+(n4-.5)*8));
    if(dirt>0){const m=fbm(x/24+3,y/24+70,3);let R=lerp(118,162,m),G=lerp(92,130,m),B=lerp(62,92,m),e=.8+n3*.22+n4*.16;let hd=n4*.8+n3*.5+n2*.8;
     if(q<30&&x>WALLX[2]+30){const t=Math.min(Math.abs(lat-8.5),Math.abs(lat+8.5)),rut=(1-sst(2.2,5.2,t+(n2-.5)*2.2));const tr=(Math.abs(((al/2.7)%1+1)%1-.5)>.26?1:0)*(t<3.2?1:0)*sst(.3,.55,fbm(al/40,lat/20+50,2));e*=1-rut*.27-tr*.11;hd-=rut*2.6+tr*.8;hd+=(1-sst(0,5,Math.abs(lat)))*.8}

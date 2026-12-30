@@ -52,12 +52,16 @@ button:active{filter:brightness(1.2)}
 .perk{display:flex;width:100%;text-align:left;align-items:center;gap:10px;background:var(--card);padding:6px 12px;margin-bottom:6px;min-height:52px}
 .perk div{flex:1;font-size:13px;color:var(--dim);line-height:1.25}.perk strong{display:block;color:var(--ink);font-size:15px}.perk b{color:var(--gold);font-size:16px;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:var(--bg);color:var(--dim);font-size:18px;z-index:2}
+#side{display:none;position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 50px);width:228px;background:rgba(35,41,27,.9);border-radius:10px;padding:9px 11px 10px;pointer-events:none}
+#side h3{font-size:16px;line-height:1.1;margin-bottom:6px}
+.sr{display:flex;align-items:center;gap:7px;font-size:13px;height:19px}.sr span{width:70px;white-space:nowrap;color:var(--dim)}.sr b{width:16px;text-align:right}
+.sl{flex:1;display:flex;gap:2px}.sl i{flex:1;height:10px;border-radius:2px;background:#151910}.sl i.f{background:var(--c)}
 </style>
 </head>
 <body>
 <div id="app">
  <div id="stage"><canvas id="gl"></canvas><canvas id="cv"></canvas>
-  <div id="hud"><span id="wave"></span><span id="cash"></span><button id="snd" aria-label="Sound">🔊</button><button id="menu" aria-label="Menu">☰</button></div></div>
+  <div id="hud"><span id="wave"></span><span id="cash"></span><button id="snd" aria-label="Sound">🔊</button><button id="menu" aria-label="Menu">☰</button></div><div id="side"></div></div>
  <div id="bar"><div id="panel"></div><button id="speed">1×</button><button id="go"></button></div>
  <div id="ov"></div>
 </div>
