@@ -64,8 +64,9 @@ function pickRound(w){const S=budget(w),base=S<75?S:Math.min(225,75*Math.pow(S/7
  pickRound.id=best_id;return best}
 let best_id=-1;
 function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];pickRound.id=-1;const n=pickRound(w),id=pickRound.id,S=budget(w)*(w===FROM[Object.keys(n)[0]]&&w>1?.75:1),K=Object.keys(E),tot=pts(n),U=units(n);
+ // enemy health is the same in every round, forever (user's rule): o.hp stays 1
  const len=Math.min(19,6+U*.13+Math.min(5,w*.1)),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5},one=Object.keys(n).length===1;
- const o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/n[k]),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=Math.max(1,S/tot);o.tot=tot;return memo[key]=o}
+ const o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/n[k]),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=1;o.tot=tot;return memo[key]=o}
 /* ---------- state ---------- */
 const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
