@@ -27,7 +27,7 @@ const SPEC={
  how:['Triple Shot','Every third time it fires, it fires 3 shots in a row.'],
  mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit.'],
  jav:['Twin Missiles','Fires 2 missiles at once, at 2 different targets.'],
- sniper:['Row Shot','Each shot hits every enemy in a whole row: the left, middle or right third of the field.'],
+ sniper:['Piercing Shot','One bullet that keeps going and goes through everything in its path.'],
  gat:['Endless Belt','Never stops to reload.'],
  tank:['Annihilator','Every shell hits an area 3 times as wide.'],
  drone:['Tank Jammer','Every 9 seconds, all tanks and heavy tanks roll to a stop. For 3 seconds they can’t move or shoot.'],
@@ -189,11 +189,11 @@ function update(dt){G_t+=dt;
    if(s.laser){tracers.push({x:mx,y:my,h,X:best.x,Y:best.y,H:eh,l:.07,m:.07,w:2,beam:'#ff4a30'});puff(best.x,best.y,eh,{k:2,r:14,r2:8,l:.07,c:'#ff9a6a',a:1});if(Math.random()<.4)puff(best.x,best.y,eh,{vh:18,r:4,r2:13,l:.6,c:'#4a423c',a:.45})}
    else if(s.rail){tracers.push({x:mx,y:my,h,X:best.x,Y:best.y,H:eh,l:.12,m:.12,w:1.8,beam:'#7fd0ff'});puff(mx,my,h,{k:2,r:26,r2:34,l:.08,c:'#9fdcff',a:1});hitFx(best,best.x,best.y,eh)}
    else{const z={rifle:10,mg:19,sniper:24,gat:20,heli:20}[t.type]||8,cnt=t.type==='rifle'?2:t.type==='gat'?3:1;
-    for(let k=0;k<cnt;k++){const oy=t.type==='rifle'?R(-7,7):0,x0=mx-n*oy,y0=my+c*oy;if(k===0||t.type==='rifle')muzzle(x0,y0,h,t.ang,z,t.type==='sniper'?1:.14);bullet(x0,y0,h,best.x+R(-6,6),best.y+R(-6,6),eh+(best.e.air?R(-5,5):0),{see:t.type==='sniper'?.9:.33,w:t.type==='sniper'?.6:.42,len:t.type==='gat'?16:11})}
+    for(let k=0;k<cnt;k++){const oy=t.type==='rifle'?R(-7,7):0,x0=mx-n*oy,y0=my+c*oy;if(k===0||t.type==='rifle')muzzle(x0,y0,h,t.ang,z,t.type==='sniper'?1:.14);s.sp!=='sniper'&&bullet(x0,y0,h,best.x+R(-6,6),best.y+R(-6,6),eh+(best.e.air?R(-5,5):0),{see:t.type==='sniper'?.9:.33,w:t.type==='sniper'?.6:.42,len:t.type==='gat'?16:11})}
     hitFx(best,best.x+R(-4,4),best.y+R(-3,3),eh);if(t.type!=='sniper'&&Math.random()<.6)casing(bx+c*4,by+n*4,h,t.ang);if(t.type==='mg'||t.type==='gat')lit(mx,my,.14)}
    snd({rifle:'rifle',mg:'mg',sniper:'sniper',gren:'thump',jav:'rocket',gat:s.laser?'fire':'mg',tank:'boom',drone:'rocket',heli:'mg'}[t.type]);
    {const hit=best;
-   if(s.sp==='sniper'){const ln=Math.min(2,Math.max(0,Math.floor(hit.y/(H/3)))),Y=(ln+.5)*H/3;tracers.push({x:mx,y:my,h,X:W+20,Y,H:9,l:.2,m:.2,w:2,beam:'#ffe2a0'});for(const e of G.en.slice())if(!e.dead&&e.x<W+6&&Math.min(2,Math.max(0,Math.floor(e.y/(H/3))))===ln){hitFx(e,e.x,e.y,e.e.air?view.HA:e.e.r>9?15:8);hurt(e,D,t)}}else hurt(hit,D,t);
+   if(s.sp==='sniper'){const L=Math.min((W+20-mx)/Math.max(.05,c),n>.001?(H+10-my)/n:n<-.001?(-10-my)/n:1e9),X=mx+c*L,Y=my+n*L;bullet(mx,my,h,X,Y,eh,{see:1,w:.7,len:22});tracers.push({x:mx,y:my,h,X,Y,H:eh,l:.1,m:.1,w:.6,beam:'#ffe2a0'});for(const e of G.en.slice())if(!e.dead&&e.x<W+6&&(e===hit||(e.x-bx)*c+(e.y-by)*n>0&&Math.abs((e.x-bx)*n-(e.y-by)*c)<e.e.r+2)){hitFx(e,e.x,e.y,e.e.air?view.HA:e.e.r>9?15:8);hurt(e,D,t)}}else hurt(hit,D,t);
    if(last&&s.sp==='mg'){let q=null;for(const e of G.en)if(!e.dead&&e.x<W+6&&(!q||e.max>q.max||e.max===q.max&&e.hp>q.hp))q=e;if(q){const H2=q.e.air?view.HA:q.e.r>9?15:8;tracers.push({x:mx,y:my,h,X:q.x,Y:q.y,H:H2,l:.25,m:.25,w:2.2,beam:'#ff9a4a'});hitFx(q,q.x,q.y,H2);pop(q.x,q.y,'Last bullet!',H2+26);hurt(q,1e9,t)}}
    if(s.rail){let q=null,qd=1e9;for(const e of G.en){if(e===hit||e.dead||e.x<hit.x-5)continue;const w=Math.hypot(e.x-hit.x,(e.y-hit.y)*2);if(w<qd){qd=w;q=e}}if(q&&qd<180){tracers.push({x:hit.x,y:hit.y,h:eh,X:q.x,Y:q.y,H:q.e.air?view.HA:5,l:.12,m:.12,w:1.6,beam:'#7fd0ff'});hurt(q,D*.5,t)}}}
   }}
