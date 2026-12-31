@@ -13,7 +13,7 @@ const T={
  jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
  how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
  gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
- tank:{n:'Abrams',size:4,cost:875,dmg:1100,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
+ tank:{n:'Abrams',size:4,cost:875,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
  drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
  himars:{n:'HIMARS',size:4,cost:975,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
  heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
@@ -29,7 +29,7 @@ const SPEC={
  jav:['Twin Missiles','Fires 2 missiles at once, at 2 different targets.'],
  sniper:['Row Shot','Each shot hits every enemy in a whole row: the left, middle or right third of the field.'],
  gat:['Endless Belt','Never stops to reload.'],
- tank:['Annihilator','Shells destroy everything they catch, in a blast 3 times as wide.'],
+ tank:['Annihilator','Every shell hits an area 3 times as wide.'],
  drone:['Tank Jammer','Every 9 seconds, all tanks and heavy tanks roll to a stop. For 3 seconds they can’t move or shoot.'],
  himars:['Barrage','Once a round, tap it during the fight and rockets rain down across the whole field.'],
  heli:['Strafing Run','Once a round, tap it during the fight and it flies down the field shooting everything.']
@@ -86,7 +86,7 @@ function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(le
 function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*50,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:Math.min(w[1],wmax(w[0])),fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
-function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3;s.lethal=1}if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
+function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3}if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.05}}
 const upCost=t=>R5(T[t.type].cost*(UPC[t.lv]||99)),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
@@ -176,7 +176,7 @@ function update(dt){G_t+=dt;
   if(!best){t.ang*=1-dt;continue}t.ang=Math.atan2(best.y-by,best.x-bx);
   for(let g=0;g<4&&t.cd<=0&&best&&!best.dead;g++){
    t.cd=Math.max(t.cd,-dt)+(s.sp==='how'&&t.mag>1?.35:s.n/s.rate);t.mag-=s.n;let last=0;if(t.mag<=0){last=1;t.cyc=(t.cyc||0)+1;t.mag=magOf(t);t.cd+=s.rel}t.rec=1;
-   const c=Math.cos(t.ang),n=Math.sin(t.ang),mx=bx+c*mz[0],my=by+n*mz[0],eh=best.e.air?view.HA:best.e.r>9?15:8,D=s.lethal?1e7:s.dmg*s.n;
+   const c=Math.cos(t.ang),n=Math.sin(t.ang),mx=bx+c*mz[0],my=by+n*mz[0],eh=best.e.air?view.HA:best.e.r>9?15:8,D=s.dmg*s.n;
    const PR={mortar:['shell',1.25,130,30,1],how:['shell',1.05,55,46,1.7],himars:['rocket',1.05,95,46,1.25],jav:['missile',.85,58,30,.8],drone:['missile',.95,16,28,.65],gren:['gren',.42,20,15,.7],tank:['round',.13,0,30,1.1]}[t.type];
    if(PR){const huge=false,[kd,f0,arc,fx,size]=PR,f=f0*(huge?1.25:1),lead=!s.split&&best.mov&&(kd==='shell'||kd==='rocket'||kd==='gren')?spd(best)*f:0,home=kd==='missile'||kd==='round';
     for(let k=0;k<(s.split||1);k++){shells.push({kind:kd,x0:mx,y0:my,h0:h,x1:best.x-lead+(s.split?(k-1)*26:0),y1:best.y+(s.split?[0,18,-18][k]:0),h1:best.e.air?view.HA:3,arc,t:0,f,tw:t,s,D,tg:home?best:null,fx:s.sp==='mortar'?56:s.sp==='tank'?60:fx,size:huge?1.8:size})}if(home)best.inc=(best.inc||0)+D;
