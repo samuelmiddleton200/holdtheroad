@@ -14,7 +14,7 @@ const T={
  how:{n:'Howitzer',size:3,cost:325,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
  gat:{n:'Gatling',size:3,cost:750,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
  tank:{n:'Abrams',size:4,cost:1100,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
- drone:{n:'Drones',size:2,cost:1175,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
+ drone:{n:'Drones',size:2,cost:1175,dmg:300,rate:1,mag:8,rel:4,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
  himars:{n:'HIMARS',size:4,cost:1250,dmg:250,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
  heli:{n:'Apache',size:4,cost:2000,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
 };
