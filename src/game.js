@@ -10,7 +10,7 @@ const T={
  mortar:{n:'Mortar',size:2,cost:200,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
  sniper:{n:'Sniper',size:1,cost:650,up:.5,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
  gren:{n:'Grenadier',size:2,cost:250,dmg:44,rate:1,mag:32,rel:6,yd:40,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
- jav:{n:'Javelin',size:2,cost:400,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
+ jav:{n:'Javelin',size:2,cost:400,dmg:450,rate:2,mag:2,rel:6,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires two huge missiles back to back, then takes a while to reload. Made for blowing up tanks.'},
  how:{n:'Howitzer',size:3,cost:325,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
  gat:{n:'Gatling',size:3,cost:750,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
  tank:{n:'Abrams',size:4,cost:1100,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
