@@ -27,7 +27,7 @@ const SPEC={
  how:['Triple Shot','Every third time it fires, it fires 3 shots in a row.'],
  mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit.'],
  jav:['Twin Missiles','Fires 2 missiles at once, at 2 different targets.'],
- sniper:['Piercing Shot','One bullet that keeps going and goes through everything in its path.'],
+ sniper:['Piercing Shot','One bullet with double damage that goes through everything in its path.'],
  gat:['Endless Belt','Never stops to reload.'],
  tank:['Annihilator','Every shell hits an area 3 times as wide.'],
  drone:['Tank Jammer','Every 9 seconds, all tanks and heavy tanks roll to a stop. For 3 seconds they can’t move or shoot.'],
@@ -86,7 +86,7 @@ function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(le
 function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*50,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:Math.min(w[1],wmax(w[0])),fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
-function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3}if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
+function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3}if(type==='sniper')s.dmg*=2;if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.05}}
 const upCost=t=>R5(T[t.type].cost*(UPC[t.lv]||99)),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
