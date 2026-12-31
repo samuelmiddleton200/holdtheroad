@@ -5,18 +5,18 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
- mg:{n:'.50 Cal',size:1,cost:300,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'A heavy machine gun that never lets up for long. Mows down soldiers one after another.'},
- mortar:{n:'Mortar',size:2,cost:160,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
- sniper:{n:'Sniper',size:1,cost:550,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
- gren:{n:'Grenadier',size:2,cost:210,dmg:44,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
- jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
- how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
- gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
- tank:{n:'Abrams',size:4,cost:875,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
- drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
- himars:{n:'HIMARS',size:4,cost:975,dmg:250,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
- heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
+ rifle:{n:'Rifle Squad',size:1,cost:140,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
+ mg:{n:'.50 Cal',size:1,cost:350,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'A heavy machine gun that never lets up for long. Mows down soldiers one after another.'},
+ mortar:{n:'Mortar',size:2,cost:190,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
+ sniper:{n:'Sniper',size:1,cost:650,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
+ gren:{n:'Grenadier',size:2,cost:250,dmg:44,rate:3,mag:32,rel:6,yd:50,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
+ jav:{n:'Javelin',size:2,cost:400,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
+ how:{n:'Howitzer',size:3,cost:325,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
+ gat:{n:'Gatling',size:3,cost:750,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
+ tank:{n:'Abrams',size:4,cost:1050,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
+ drone:{n:'Drones',size:2,cost:1175,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
+ himars:{n:'HIMARS',size:4,cost:1175,dmg:250,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
+ heli:{n:'Apache',size:4,cost:2100,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
 };
 /* ---------- upgrades: 4 stars, then a Purple Heart that gives each troop its own special ---------- */
 const MAXLV=6,UPC=[0,.3,.4,.6,.8,1.5];
