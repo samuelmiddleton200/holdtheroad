@@ -22,7 +22,7 @@ const T={
 const MAXLV=6,UPC=[0,.3,.4,.6,.8,1.5];
 const SPEC={
  rifle:['Engineers','Repairs its wall by 2% every second while a round is going.'],
- mortar:['Mega Bomb','Every shell blows up an area 5 times as wide.'],
+ mortar:['Mega Bomb','Every shell blows up an area twice as wide.'],
  gren:['Grenade Storm','Throws 5 grenades at once, scattered at enemies all over the map.'],
  how:['Triple Shot','Every third time it fires, it fires 3 shots in a row.'],
  mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit.'],
@@ -86,7 +86,7 @@ function fitAt(w,c,n){let b=-1,bd=99;for(let a=0;a+n<=CELLS;a++){let ok=1;for(le
 function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1,wave:0,cash:300+meta.perk.cash*50,kills:0,won:0,sup:0,w:[{lv:1,hp:wmax(1),fl:0},null,null],tw:[],en:[],q:[],live:{},over:0};
  if(f){Object.assign(G,{wave:f.wave,cash:f.cash,kills:f.kills,won:f.won,sup:f.sup,hold:f.wave>0?1:0});G.w=f.w.map(w=>w&&{lv:w[0],hp:Math.min(w[1],wmax(w[0])),fl:0});G.tw=f.tw.map(a=>mk(...a))}
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
-function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=5;if(type==='tank'){s.splash*=3;s.lethal=1}if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
+function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3;s.lethal=1}if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.05}}
 const upCost=t=>R5(T[t.type].cost*(UPC[t.lv]||99)),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
@@ -179,7 +179,7 @@ function update(dt){G_t+=dt;
    const c=Math.cos(t.ang),n=Math.sin(t.ang),mx=bx+c*mz[0],my=by+n*mz[0],eh=best.e.air?view.HA:best.e.r>9?15:8,D=s.lethal?1e7:s.dmg*s.n;
    const PR={mortar:['shell',1.25,130,30,1],how:['shell',1.05,55,46,1.7],himars:['rocket',1.05,95,46,1.25],jav:['missile',.85,58,30,.8],drone:['missile',.95,16,28,.65],gren:['gren',.42,20,15,.7],tank:['round',.13,0,30,1.1]}[t.type];
    if(PR){const huge=false,[kd,f0,arc,fx,size]=PR,f=f0*(huge?1.25:1),lead=!s.split&&best.mov&&(kd==='shell'||kd==='rocket'||kd==='gren')?spd(best)*f:0,home=kd==='missile'||kd==='round';
-    for(let k=0;k<(s.split||1);k++){shells.push({kind:kd,x0:mx,y0:my,h0:h,x1:best.x-lead+(s.split?(k-1)*26:0),y1:best.y+(s.split?[0,18,-18][k]:0),h1:best.e.air?view.HA:3,arc,t:0,f,tw:t,s,D,tg:home?best:null,fx:s.sp==='mortar'?110:s.sp==='tank'?60:fx,size:huge?2.6:size})}if(home)best.inc=(best.inc||0)+D;
+    for(let k=0;k<(s.split||1);k++){shells.push({kind:kd,x0:mx,y0:my,h0:h,x1:best.x-lead+(s.split?(k-1)*26:0),y1:best.y+(s.split?[0,18,-18][k]:0),h1:best.e.air?view.HA:3,arc,t:0,f,tw:t,s,D,tg:home?best:null,fx:s.sp==='mortar'?56:s.sp==='tank'?60:fx,size:huge?1.8:size})}if(home)best.inc=(best.inc||0)+D;
     if(s.sp==='gren'){const pool=G.en.filter(e=>!e.dead&&e!==best&&e.x<W+6);for(let i=0;i<4;i++){const e=pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:null,F=R(.5,.8);shells.push({kind:'gren',x0:mx,y0:my,h0:h,x1:e?e.x-(e.mov?spd(e)*F:0):R(WALLX[2]+60,W-15),y1:e?e.y:R(12,H-12),h1:e&&e.e.air?view.HA:3,arc:45,t:0,f:F,tw:t,s,D,tg:null,fx:11,size:.7})}}
     if(s.sp==='jav'){let q=best,qv=-1e15;for(const e of G.en){if(e===best||e.dead||e.x>W+6||e.sx>lx||(e.inc||0)>=e.hp)continue;const near=-Math.hypot(e.x-t.x,e.y-t.y),v=t.tm?e.max*1e4+near:near;if(v>qv){qv=v;q=e}}q.inc=(q.inc||0)+D;shells.push({kind:kd,x0:mx,y0:my+7,h0:h,x1:q.x,y1:q.y,h1:q.e.air?view.HA:3,arc:arc*1.3,t:-.12,f,tw:t,s,D,tg:q,fx,size})}
     const up=t.type==='mortar';if(kd==='rocket'||kd==='missile'){muzzle(mx,my,h,t.ang,12*size,1);blastBack(bx-c*10,by-n*10,h-2,t.ang,t.type==='drone'?3:9*size);snd('rocket')}
