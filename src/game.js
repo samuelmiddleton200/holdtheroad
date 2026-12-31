@@ -38,7 +38,7 @@ const upInfo=t=>{const far=T[t.type].yd>=90;return[0,['Better Ammo','+30% damage
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
 // yd/sec, health, damage per second at the wall. Score = health x speed x sqrt(damage), with one red troop = .25 (health was halved twice, so score was too)
-const EN={grunt:['red troops',3.6,3,.25],runner:['yellow bombers',6.8,8,.5],truck:['troop trucks',7,8,2],heli:['choppers',12,14,3.75],tank:['tanks',2.8,18,6.25],heavy:['heavy tanks',2,28,8.75],boss:['war machines',1.8,40,12.5]};
+const EN={grunt:['red troops',5.4,3,.25],runner:['yellow bombers',10.2,8,.5],truck:['troop trucks',10.5,8,2],heli:['choppers',18,14,3.75],tank:['tanks',4.2,18,6.25],heavy:['heavy tanks',3,28,8.75],boss:['war machines',2.7,40,12.5]};
 const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2}};
 const E={},UNIT=10*3.6*Math.sqrt(3);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:{grunt:16,runner:11.5,truck:63,heli:111,tank:673,heavy:1370,boss:1976}[k],sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
 const PERK={cash:{n:'War chest',d:'+$50 starting cash'},dmg:{n:'Better ammo',d:'+5% damage for all troops'},pay:{n:'Hazard pay',d:'+5% chance a kill pays double'},life:{n:'Thicker walls',d:'+15% wall health'}};
@@ -319,7 +319,7 @@ cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clien
  if(!hot)for(let i=0;i<3;i++){if(!G.w[i]&&i===2&&!G.w[1])continue;if(G.w[i]){const q=barAt(i);if(Math.abs(q[0]-x)<23&&Math.abs(q[1]-y)<16)b={wall:i}}else for(let k=0;k<=12;k++){const q=P2(WALLX[i],k/12*H,2),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b={wall:i}}}}
  sel=b;
  if(b==null)sel=null;else if(b.t)special(b.t);ui()});
-$('go').onclick=()=>{if(!paused&&(!G.wave||G.hold)){G.hold=0;nextWave()}};$('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'};
+$('go').onclick=()=>{if(!paused&&(!G.wave||G.hold)){G.hold=0;nextWave()}};$('speed').onclick=()=>{speed=3-speed;$('speed').classList.toggle('x2',speed>1)};
 const mutei=()=>$('snd').textContent=meta.mute?'🔇':'🔊';$('snd').onclick=()=>{meta.mute=+!meta.mute;mutei();store()};mutei();
 const skipi=()=>{const b=$('skip');b.className=meta.stop?'off':'';b.setAttribute('aria-pressed',!meta.stop)};$('skip').onclick=()=>{meta.stop=+!meta.stop;skipi();store();pop(0,0,meta.stop?'Stops after this round':'Rounds keep coming',0,1)};skipi();
 $('menu').onclick=()=>home();
