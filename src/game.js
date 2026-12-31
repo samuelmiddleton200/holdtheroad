@@ -13,7 +13,7 @@ const T={
  jav:{n:'Javelin',size:2,cost:325,dmg:450,rate:1,mag:1,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires one huge missile, then takes a while to reload. Made for blowing up tanks.'},
  how:{n:'Howitzer',size:3,cost:275,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
  gat:{n:'Gatling',size:3,cost:625,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
- tank:{n:'Abrams',size:4,cost:875,dmg:2200,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
+ tank:{n:'Abrams',size:4,cost:875,dmg:1100,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
  drone:{n:'Drones',size:2,cost:975,dmg:300,rate:1,mag:4,rel:6,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
  himars:{n:'HIMARS',size:4,cost:975,dmg:500,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
  heli:{n:'Apache',size:4,cost:1750,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
@@ -52,6 +52,8 @@ const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40},CAP={grun
 const SET={1:{grunt:8},2:{grunt:11},3:{runner:4,grunt:4},4:{grunt:16},5:{runner:9},6:{truck:2,grunt:6},7:{grunt:22,runner:4},8:{truck:4},9:{runner:16,grunt:8},10:{heli:2,grunt:12},11:{grunt:42},12:{truck:7,runner:6},13:{heli:4},14:{runner:34},15:{tank:2,grunt:15},16:{truck:12,grunt:20},17:{tank:5},28:{heavy:4,grunt:30},29:{runner:60,heli:8},30:{heavy:9},40:{boss:4,grunt:40},41:{truck:32,runner:30},42:{boss:9}};
 const REC=[{grunt:1},{grunt:6,truck:1},{grunt:2,runner:4,heli:1},{runner:1},{truck:1},{heli:1},{tank:1,grunt:5},{tank:1},{heavy:1,runner:6},{heavy:1,tank:2},{boss:1,grunt:9},{boss:1,heavy:2},{heli:1,truck:2},{heli:1,tank:1},{boss:1,heli:2,runner:6},{truck:2,runner:5},{heavy:1,heli:2},{boss:1},{grunt:8,heavy:1},{tank:2,truck:3,grunt:7},{heavy:1},{runner:3,grunt:4},{boss:1,truck:5},{tank:1,runner:5}];
 const memo={};let RSEED=1;
+// most of each kind on the field at once; the rest wait off screen until there is room
+const LANE=[.11,.305,.5,.695,.89],ROOM={grunt:200,runner:200,truck:45,heli:36,tank:45,heavy:30,boss:15};
 const units=n=>Object.values(n).reduce((a,b)=>a+b,0),pts=n=>Object.keys(n).reduce((a,k)=>a+n[k]*E[k].score,0),main=n=>Object.keys(n).sort((a,b)=>n[b]*E[b].score-n[a]*E[a].score)[0];
 function pickRound(w){const S=budget(w),base=S<75?S:Math.min(225,75*Math.pow(S/75,.33));
  if(SET[w])return SET[w];
@@ -65,8 +67,9 @@ function pickRound(w){const S=budget(w),base=S<75?S:Math.min(225,75*Math.pow(S/7
 let best_id=-1;
 function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];pickRound.id=-1;const n=pickRound(w),id=pickRound.id,S=budget(w)*(w===FROM[Object.keys(n)[0]]&&w>1?.75:1),K=Object.keys(E),tot=pts(n),U=units(n);
  // enemy health is the same in every round, forever (user's rule): o.hp stays 1
- const len=Math.min(19,6+U*.13+Math.min(5,w*.1)),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5},one=Object.keys(n).length===1;
- const o=K.filter(k=>n[k]).map(k=>({t:k,n:n[k],gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/n[k]),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=1;o.tot=tot;return memo[key]=o}
+ // later rounds get harder by sending more of the same mix: up to 5x as many by round 100
+ const more=w>100?5+(w-100)*.03:1+4*Math.max(0,w-15)/85,x=Math.max(1,Math.min(more,S/tot,900/U)),len=Math.min(19,6+U*.13+Math.min(5,w*.1))*Math.sqrt(x),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5},one=Object.keys(n).length===1;
+ const o=K.filter(k=>n[k]).map(k=>({t:k,n:Math.round(n[k]*x),gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/Math.round(n[k]*x)),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=1;o.x=x;o.tot=tot;return memo[key]=o}
 /* ---------- state ---------- */
 const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
@@ -98,9 +101,9 @@ function upWall(){const l=G.w[0].lv;if(l>2||!pay(WUP[l]))return;G.w.forEach((w,i
 function repair(l){let any=0;for(const i of l){let c=repCost(i);if(!c)continue;const w=G.w[i];if(c>G.cash){const f=G.cash/c;w.hp+=(wmax(w.lv)-w.hp)*f;G.cash=0}else{G.cash-=c;w.hp=wmax(w.lv)}any=1}snd(any?'build':'no');save();ui()}
 function supply(){if(G.sup>4||!pay(SUPC[G.sup]))return;G.sup++;snd('up');pop(30,H*.8,'Supply line '+G.sup,24);save();ui()}
 function nextWave(){if(G.over)return;takeSnap();for(const t of G.tw){t.mag=magOf(t);t.cd=0;t.cd2=0;t.idle=0;t.used=0}G.wave++;G.next=-1;const w=G.wave;let n=0;
- for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+g.at+i*g.gap,w,pv:PAY[g.t]});n++}G.live[w]=n;pop(0,0,(w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
-function spawn(q,x,y){const e=E[q.t],hp=e.hp*waveOf(q.w).hp,veh=e.r>9&&!e.air,ln=Math.floor(R(0,3));
- const o={k:q.t,e,w:q.w,pv:q.pv||0,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?[.22,.5,.78][ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
+ for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+g.at+i*g.gap,w,pv:PAY[g.t]});n++}G.q.sort((a,b)=>a.at-b.at);G.live[w]=n;pop(0,0,(w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
+function spawn(q,x,y,lane){const e=E[q.t],hp=e.hp*waveOf(q.w).hp,veh=e.r>9&&!e.air,ln=lane!=null?lane:Math.floor(R(0,LANE.length));
+ const o={k:q.t,e,w:q.w,pv:q.pv||0,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?LANE[ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
 function gone(e){G.live[e.w]--;if(G.live[e.w]<=0){delete G.live[e.w];cleared(e.w)}}
 function cleared(w){if(G.over)return;let c=Math.round(income(w)*.5)+EARLY(w)+SUP[G.sup];for(const t of G.tw)c+=t.s.inc||0;G.cash+=c;pop(0,0,'+$'+c+' wave pay',0,1);snd('cash');for(const q of G.w)if(q)q.hp=Math.min(wmax(q.lv),q.hp+wmax(q.lv)*.08);
  if(w===WIN&&!G.won){G.won=1;return end(true)}save();ui()}
@@ -139,7 +142,9 @@ function strafe(t,dt){const s=t.s,A=2.8,B=5.2,r=t.run+=dt,X0=t.x+8,X1=W-40,ez=u=
 function update(dt){G_t+=dt;
  if(G.emp>=9||G.tw.some(t=>t.s.sp==='drone')&&G.en.some(e=>isTank(e)&&!e.dead&&e.x<W+6)){const q=G.emp||0;G.emp=q+dt;if(q<10&&G.emp>=10&&G.en.some(isTank)){pop(0,0,'Tanks jammed',0,1);snd('fire')}if(G.emp>=14)G.emp=0}else G.emp=0;
  if(busy()&&(G.fixT=(G.fixT||0)+dt)>=1){G.fixT-=1;G.w.forEach((w,i)=>{const m=w&&wmax(w.lv);if(!w||G.over||w.hp>=m)return;const e=G.tw.find(t=>t.wall===i&&t.s.sp==='rifle');if(!e)return;w.hp=Math.min(m,w.hp+m*.02);for(let k=0;k<4;k++)puff(WALLX[i]+26,e.y+R(-30,30),R(6,WH),{r:2.5,r2:7,l:.6,c:'#b9e06a',a:.7,vh:14,add:1})})}
- for(let i=G.q.length;i--;)if(G.q[i].at<=G_t){spawn(G.q[i]);G.q.splice(i,1)}
+ if(G.q.length&&G.q.some(q=>q.at<=G_t)){const on={},end=LANE.map(()=>0);for(const e of G.en){on[e.k]=(on[e.k]||0)+1;if(e.ln>=0)end[e.ln]=Math.max(end[e.ln],e.x+(e.k==='boss'?98:64))}
+  // vehicles drive in one behind the other: each waits for a lane with room
+  G.q=G.q.filter(q=>{if(q.at>G_t||(on[q.t]||0)>=ROOM[q.t])return true;const e=E[q.t];if(e.r>9&&!e.air){const free=LANE.map((_,l)=>l).filter(l=>end[l]+(q.t==='boss'?34:0)<=W+75);if(!free.length)return true;const l=free[Math.floor(Math.random()*free.length)];spawn(q,W+75,LANE[l]*H,l);end[l]=W+75+(q.t==='boss'?98:64)}else spawn(q);on[q.t]=(on[q.t]||0)+1;return false})}
  for(const e of G.en){if(e.dead)continue;if(e.slow>0)e.slow-=dt;e.fl-=dt;const i=wallFor(e),wx=WALLX[i]+31,dist=e.x-wx;let go=dist>e.stop;
   if(e.ln>=0&&go)for(const o of G.en)if(o!==e&&!o.dead&&o.ln===e.ln&&e.x>o.x&&e.x-o.x<(e.k==='boss'||o.k==='boss'?96:62)){go=!!o.mov&&e.e.sp<=o.e.sp;break}
   e.mov=go?1:0;
