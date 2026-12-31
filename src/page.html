@@ -26,7 +26,7 @@ button:active{filter:brightness(1.2)}
 #hud{position:absolute;right:calc(var(--r) + 8px);top:calc(var(--t) + 6px);display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 #hud span{background:rgba(35,41,27,.82);border-radius:8px;height:36px;line-height:36px;padding:0 11px}
 #cash{color:var(--gold)}
-#hud button{width:40px;height:36px;background:rgba(35,41,27,.82)}
+#hud button{width:40px;height:36px;background:rgba(35,41,27,.82)}#skip{display:flex;align-items:center;justify-content:center;padding:0}#skip .ln{display:none}#skip.off .ln{display:block}
 #bar{display:flex;gap:6px;height:calc(54px + min(var(--b),7px));padding:4px calc(var(--r) + 8px) calc(4px + min(var(--b),7px)) calc(var(--l) + 8px)}
 #panel{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}#panel::-webkit-scrollbar{display:none}
 #speed{width:44px;font-size:17px;font-weight:700}
@@ -63,7 +63,7 @@ button:active{filter:brightness(1.2)}
 <body>
 <div id="app">
  <div id="stage"><canvas id="gl"></canvas><canvas id="cv"></canvas>
-  <div id="hud"><span id="wave"></span><span id="cash"></span><button id="snd" aria-label="Sound">🔊</button><button id="menu" aria-label="Menu">☰</button></div><div id="side"></div></div>
+  <div id="hud"><span id="wave"></span><span id="cash"></span><button id="skip" aria-label="Skip to the next round by itself"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7z" fill="currentColor"/><path d="M19 5h2.6v14H19z" fill="currentColor"/><path class="ln" d="M3 21L21 3" stroke="#e8392b" stroke-width="3.4" stroke-linecap="round"/></svg></button><button id="snd" aria-label="Sound">🔊</button><button id="menu" aria-label="Menu">☰</button></div><div id="side"></div></div>
  <div id="bar"><div id="panel"></div><button id="buy"></button><button id="speed">1×</button><button id="go"></button></div>
  <div id="ov"></div>
 </div>

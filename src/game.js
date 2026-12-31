@@ -70,7 +70,7 @@ function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+met
 const upCost=t=>R5(T[t.type].cost*[0,.06,.075,.125,9][t.lv]),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
 const repCost=i=>{const w=G.w[i];const m=w?(wmax(w.lv)-w.hp)*[0,.18,.12,.08][w.lv]:0;return m>1?Math.max(5,R5(m)):0},repAll=()=>repCost(0)+repCost(1)+repCost(2);
-const save=()=>{if(!G.wave&&!busy())takeSnap()};
+const save=()=>{if((!G.wave||G.hold)&&!busy())takeSnap()};
 function pay(c){if(G.cash<c){snd('no');return false}G.cash-=c;return true}
 function buy(w,c,type){const n=T[type].size,a=fitAt(w,c,n);if(!G.w[w]||a<0){snd('no');return}if(!pay(T[type].cost))return;const t=mk(w,a,type,1,0,T[type].cost);G.tw.push(t);restat();sel={t};snd('build');dust(t.x,t.y,WH);save();ui()}
 function upgrade(t){const c=upCost(t);if(t.lv>3||!pay(c))return;t.spent+=c;t.lv++;t.mag=null;restat();snd('up');dust(t.x,t.y,WH);save();ui()}
@@ -114,7 +114,9 @@ function update(dt){G_t+=dt;
  G.en=G.en.filter(e=>!e.dead);if(G.over)return;
  for(const w of G.w)if(w)w.fl-=dt;
  G.w.forEach((w,i)=>{if(!w)return;const f=w.hp/wmax(w.lv);if(f<.55&&Math.random()<dt*(f<.28?16:6))puff(WALLX[i]+R(-6,20),R(15,H-15),R(6,WH),{r:7,r2:R(24,40),l:1.7,c:'#3a342e',a:.4,vh:24});if(f<.28&&Math.random()<dt*22)puff(WALLX[i]+R(6,20),[60,140,230][i]+R(-14,14),R(10,24),{r:R(9,15),r2:4,l:.6,c:'#ff7a22',a:.85,vh:26,add:1})});
- if(G.wave>0&&!G.hold&&!(G.wave===WIN&&!G.won)&&G.en.length+G.q.length<=1){if(G.next<0)G.next=1.2;else if((G.next-=dt)<=0)nextWave()}else G.next=-1;
+ // skip is off: once the field is clear, wait for the Start button
+ if(G.wave>0&&!G.hold&&meta.stop&&!busy()&&!Object.keys(G.live).length){G.hold=1;G.next=-1;save();ui()}
+ if(G.wave>0&&!G.hold&&!meta.stop&&!(G.wave===WIN&&!G.won)&&G.en.length+G.q.length<=1){if(G.next<0)G.next=1.2;else if((G.next-=dt)<=0)nextWave()}else G.next=-1;
  for(const e of G.en)e.sx=P2(e.x,e.y,2)[0];
  for(const t of G.tw){t.rec=Math.max(0,t.rec-dt*6);const s=t.s;t.cd-=dt;if(t.mag==null)t.mag=s.mag;
   const plane=false;
@@ -226,7 +228,7 @@ let fitted=0,rot=0,VW=1,VH=1;function fit(){VW=innerWidth;VH=innerHeight;
 /* ---------- interface ---------- */
 let sig='';
 function hud(){$('cash').textContent='$'+Math.floor(G.cash).toLocaleString();$('wave').textContent='Wave '+(G.wave<=WIN&&!G.won?G.wave+'/'+WIN:G.wave);
- const c=v=>+(G.cash>=v);$('go').style.display=G.wave&&!G.hold?'none':'';const gh='Start wave '+(G.wave+1)+'<small>Waves keep coming</small>';if($('go')._h!==gh)$('go').innerHTML=$('go')._h=gh;let s;if(!sel)s='n'+G.wave+G.sup+c(SUPC[G.sup])+Math.ceil(repAll()/5)+G.w[0].lv+c(WUP[G.w[0].lv]);else if(sel.t)s='t'+sel.t.pad+sel.t.tm+sel.t.lv+c(upCost(sel.t));else if(sel.wall!=null){const w=G.w[sel.wall];s='w'+sel.wall+(w?w.lv+'|'+Math.ceil(w.hp)+c(WUP[w.lv]):c(WCOST[sel.wall]))}else s='s'+sel.slot+Object.values(T).map(t=>c(t.cost)).join('');if(s!==sig){sig=s;panel()}else if(sel&&sel.slot)buyBtn()}
+ const c=v=>+(G.cash>=v);$('go').style.display=G.wave&&!G.hold?'none':'';const gh='Start wave '+(G.wave+1)+'<small>'+(meta.stop?'Stops after this round':'Waves keep coming')+'</small>';if($('go')._h!==gh)$('go').innerHTML=$('go')._h=gh;let s;if(!sel)s='n'+G.wave+G.sup+c(SUPC[G.sup])+Math.ceil(repAll()/5)+G.w[0].lv+c(WUP[G.w[0].lv]);else if(sel.t)s='t'+sel.t.pad+sel.t.tm+sel.t.lv+c(upCost(sel.t));else if(sel.wall!=null){const w=G.w[sel.wall];s='w'+sel.wall+(w?w.lv+'|'+Math.ceil(w.hp)+c(WUP[w.lv]):c(WCOST[sel.wall]))}else s='s'+sel.slot+Object.values(T).map(t=>c(t.cost)).join('');if(s!==sig){sig=s;panel()}else if(sel&&sel.slot)buyBtn()}
 function ui(){sig='';hud()}
 function btn(cls,html,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b}
 function info(h,t){const d=document.createElement('div');d.className='info';d.innerHTML='<h3>'+h+'</h3>'+t;return d}
@@ -257,7 +259,9 @@ cv.addEventListener('pointerdown',ev=>{if(paused||!G)return;const x=rot?ev.clien
  sel=b;
  if(b==null)sel=null;ui()});
 $('go').onclick=()=>{if(!paused&&(!G.wave||G.hold)){G.hold=0;nextWave()}};$('speed').onclick=()=>{speed=speed%3+1;$('speed').textContent=speed+'×'};
-const mutei=()=>$('snd').textContent=meta.mute?'🔇':'🔊';$('snd').onclick=()=>{meta.mute=+!meta.mute;mutei();store()};mutei();$('menu').onclick=()=>home();
+const mutei=()=>$('snd').textContent=meta.mute?'🔇':'🔊';$('snd').onclick=()=>{meta.mute=+!meta.mute;mutei();store()};mutei();
+const skipi=()=>{const b=$('skip');b.className=meta.stop?'off':'';b.setAttribute('aria-pressed',!meta.stop)};$('skip').onclick=()=>{meta.stop=+!meta.stop;skipi();store();pop(0,0,meta.stop?'Stops after this round':'Rounds keep coming',0,1)};skipi();
+$('menu').onclick=()=>home();
 const done=()=>Math.max(0,G.wave-Object.keys(G.live).length),medalsNow=()=>{const k=Math.floor(G.wave/10);return k*(k+1)/2},md=n=>n+(n===1?' medal':' medals');let lastScreen=()=>{};
 function show(title,text,btns){paused=true;const o=$('ov'),y=o.scrollTop;o.innerHTML='';const b=document.createElement('div');b.className='box';const l=document.createElement('div'),r=document.createElement('div');l.innerHTML='<h1>'+title+'</h1><p>'+text+'</p>';for(const[t,f,a]of btns)l.append(btn('big'+(a?' alt':''),t,f));
  const h=document.createElement('div');h.className='mh';h.innerHTML='<span>Permanent upgrades</span><span>'+meta.medals+' medals</span>';r.append(h);
