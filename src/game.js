@@ -23,7 +23,7 @@ const MAXLV=6,UPC=[0,.3,.4,.6,.8,1.5];
 const SPEC={
  rifle:['Engineers','Repairs its wall by 2% every second while a round is going.'],
  mortar:['Mega Bomb','Every shell blows up an area twice as wide.'],
- gren:['Grenade Storm','Throws 3 grenades at once at enemies within its range. Great for protecting the wall.'],
+ gren:['Grenade Storm','Throws 4 grenades at once at enemies within its range. Great for protecting the wall.'],
  how:['Triple Shot','Every third time it fires, it fires 3 shots in a row.'],
  mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit.'],
  jav:['Twin Missiles','Fires 2 missiles at once, at 2 different targets.'],
@@ -180,7 +180,7 @@ function update(dt){G_t+=dt;
    const PR={mortar:['shell',1.25,130,30,1],how:['shell',1.05,55,46,1.7],himars:['rocket',1.05,95,46,1.25],jav:['missile',.85,58,30,.8],drone:['missile',.95,16,28,.65],gren:['gren',.42,20,15,.7],tank:['round',.13,0,30,1.1]}[t.type];
    if(PR){const huge=false,[kd,f0,arc,fx,size]=PR,f=f0*(huge?1.25:1),lead=!s.split&&best.mov&&(kd==='shell'||kd==='rocket'||kd==='gren')?spd(best)*f:0,home=kd==='missile'||kd==='round';
     for(let k=0;k<(s.split||1);k++){shells.push({kind:kd,x0:mx,y0:my,h0:h,x1:best.x-lead+(s.split?(k-1)*26:0),y1:best.y+(s.split?[0,18,-18][k]:0),h1:best.e.air?view.HA:3,arc,t:0,f,tw:t,s,D,tg:home?best:null,fx:s.sp==='mortar'?56:s.sp==='tank'?60:fx,size:huge?1.8:size})}if(home)best.inc=(best.inc||0)+D;
-    if(s.sp==='gren'){const pool=G.en.filter(e=>!e.dead&&e!==best&&e.x<W+6&&e.sx<=lx);for(let i=0;i<2;i++){const e=pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:null,F=R(.5,.8);shells.push({kind:'gren',x0:mx,y0:my,h0:h,x1:e?e.x-(e.mov?spd(e)*F:0):R(Math.min(WALLX[2]+60,t.x+s.range-40),Math.min(W-15,t.x+s.range)),y1:e?e.y:R(12,H-12),h1:e&&e.e.air?view.HA:3,arc:45,t:0,f:F,tw:t,s,D,tg:null,fx:11,size:.7})}}
+    if(s.sp==='gren'){const pool=G.en.filter(e=>!e.dead&&e!==best&&e.x<W+6&&e.sx<=lx);for(let i=0;i<3;i++){const e=pool.length?pool.splice(Math.floor(Math.random()*pool.length),1)[0]:null,F=R(.5,.8);shells.push({kind:'gren',x0:mx,y0:my,h0:h,x1:e?e.x-(e.mov?spd(e)*F:0):R(Math.min(WALLX[2]+60,t.x+s.range-40),Math.min(W-15,t.x+s.range)),y1:e?e.y:R(12,H-12),h1:e&&e.e.air?view.HA:3,arc:45,t:0,f:F,tw:t,s,D,tg:null,fx:11,size:.7})}}
     if(s.sp==='jav'){let q=best,qv=-1e15;for(const e of G.en){if(e===best||e.dead||e.x>W+6||e.sx>lx||(e.inc||0)>=e.hp)continue;const near=-Math.hypot(e.x-t.x,e.y-t.y),v=t.tm?e.max*1e4+near:near;if(v>qv){qv=v;q=e}}q.inc=(q.inc||0)+D;shells.push({kind:kd,x0:mx,y0:my+7,h0:h,x1:q.x,y1:q.y,h1:q.e.air?view.HA:3,arc:arc*1.3,t:-.12,f,tw:t,s,D,tg:q,fx,size})}
     const up=t.type==='mortar';if(kd==='rocket'||kd==='missile'){muzzle(mx,my,h,t.ang,12*size,1);blastBack(bx-c*10,by-n*10,h-2,t.ang,t.type==='drone'?3:9*size);snd('rocket')}
     else if(kd==='gren'){muzzle(mx,my,h,t.ang,8,.6);snd('thump')}
