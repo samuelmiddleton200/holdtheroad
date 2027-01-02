@@ -8,7 +8,7 @@ const T={
  rifle:{n:'Rifle Squad',size:1,cost:120,spc:185,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
  mg:{n:'.50 Cal',size:1,cost:350,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'A heavy machine gun that never lets up for long. Mows down soldiers one after another.'},
  mortar:{n:'Mortar',size:2,cost:200,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
- sniper:{n:'Sniper',size:1,cost:650,up:.5,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
+ sniper:{n:'Sniper',size:1,cost:650,up:1/3,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
  gren:{n:'Grenadier',size:2,cost:250,dmg:44,rate:1,mag:32,rel:6,yd:40,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
  jav:{n:'Javelin',size:2,cost:400,dmg:450,rate:2,mag:2,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires two huge missiles back to back, then takes a while to reload. Made for blowing up tanks.'},
  how:{n:'Howitzer',size:3,cost:325,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
