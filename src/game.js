@@ -12,7 +12,7 @@ const T={
  gren:{n:'Grenadier',size:2,cost:250,dmg:44,rate:1,mag:32,rel:6,yd:40,air:1,splash:20,desc:'Fires grenades quickly and hurts everyone near the blast. Great against crowds, weak against tanks.'},
  jav:{n:'Javelin',size:2,cost:400,dmg:450,rate:2,mag:2,rel:8,yd:70,air:1,pierce:1,splash:14,big:1,desc:'Fires two huge missiles back to back, then takes a while to reload. Made for blowing up tanks.'},
  how:{n:'Howitzer',size:3,cost:325,dmg:300,rate:1,mag:1,rel:6,yd:100,air:1,arc:1,splash:42,big:1,desc:'A big cannon that can reach the whole field. Huge blasts, but only one shot before it reloads.'},
- gat:{n:'Gatling',size:3,cost:750,dmg:12,rate:25,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
+ gat:{n:'Gatling',size:3,cost:750,dmg:12,rate:15,mag:200,rel:6,yd:60,air:1,pierce:1,desc:'Spinning barrels that pour out a wall of bullets. Shreds anything that gets close.'},
  tank:{n:'Abrams',size:4,cost:1100,dmg:700,rate:1,mag:1,rel:2.5,yd:80,air:1,pierce:1,splash:22,big:1,desc:'A battle tank parked on your wall. One massive shell at a time, best against heavy tanks and war machines.'},
  drone:{n:'Drones',size:2,cost:1175,dmg:225,rate:1,mag:8,rel:4,yd:90,air:1,pierce:1,splash:17,big:1,desc:'Attack drones that fire missiles from far away. A lot of power packed into a small spot.'},
  himars:{n:'HIMARS',size:4,cost:1250,dmg:250,rate:1.5,mag:6,rel:10,yd:100,air:1,arc:1,splash:48,big:1,desc:'Launches a burst of rockets anywhere on the field, then needs a long reload. Wipes out big groups.'},
