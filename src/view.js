@@ -67,6 +67,22 @@ function tankTurret(o){const m=new Mod(),B=o.c;
  for(const z of(o.boss?[-1.9,1.9]:[0]))m.add(cyl(.85,1.15,18,12),B,[16.6,3.3,z],[0,0,HP],1).add(cyl(1.5,1.5,3,12),'#2a2622',[24.6,3.3,z],[0,0,HP],1).add(cyl(1.4,1.4,3.6,12),o.d,[15,3.3,z],[0,0,HP]);
  m.add(cyl(2.3,2.5,1.4,16),o.d,[-2,6.6,2.3]).add(cyl(2,2,.5,16),B,[-2,7.5,2.3]).add(box(6,.8,.8,.2),GUN,[1.6,8.6,2.3],[0,0,0],1).limb([-7,6,-4],[-8.6,18,-4.4],.16,'#1c1a18',1).add(box(3,1.6,4,.4),'#6d5a3c',[-10.6,5.8,-2]);
  if(o.boss)m.add(box(9,2.6,1,.3),o.d,[0,3.4,6.6],[-.3,0,0]).add(box(9,2.6,1,.3),o.d,[0,3.4,-6.6],[.3,0,0]).add(box(5,3,2.6,.4),'#3b3a30',[-4,8,-3],[0,0,.25],1).add(sph(1.1,10),'#ffb640',[3,7,-2.6],[0,0,0],2);return m}
+// juggernaut: a tracked fortress with a raised deck, side guns, smoke stacks and one huge cannon
+function jugHull(o){const m=new Mod(),B=o.c,D=o.d,K='#1f1e1d';m.mod(tankHull({c:B,d:D,boss:1}));
+ for(const z of[-9.3,9.3]){m.add(box(34,3.4,1.1,.4),B,[-.4,6.9,z+Math.sign(z)*3.6]);for(let i=0;i<6;i++)m.add(box(4.6,2.5,.5,.2),i%2?D:'#4a4b4e',[-14.2+i*5.5,6.8,z+Math.sign(z)*4.3]);
+  m.add(box(9,3.6,4.6,.7),B,[3.5,12.2,z]).add(cyl(.55,.7,9,10),GUN,[11.5,12.4,z],[0,0,HP],1).add(cyl(.95,.95,1.6,10),K,[15.6,12.4,z],[0,0,HP],1);
+  m.add(cyl(1.25,1.5,9,12),K,[-15.3,16,z*.5],[0,0,.1],1).add(cyl(1.6,1.6,1,12),D,[-15.7,20,z*.5],[0,0,.1])}
+ m.add(prism([[-14,11],[9.5,11],[6.6,15.4],[-12,15.4]],12.6,.7),B).add(box(17,.7,11,.2),'#2b2c2e',[-2.6,15.6,0],[0,0,0],1);
+ for(let i=0;i<5;i++)m.add(box(1.5,1.1,.5,.15),'#ffc35a',[-9+i*3.6,13.4,6.15],[-.3,0,0],2).add(box(1.5,1.1,.5,.15),'#ffc35a',[-9+i*3.6,13.4,-6.15],[.3,0,0],2);
+ m.add(prism([[17.4,1],[20.6,.6],[21.6,3],[19.4,8.4],[17.6,8.4]],26,.4),'#3a3b3e',[0,0,0],[0,0,0],1);
+ for(let i=0;i<7;i++)m.add(new THREE.ConeGeometry(.85,3.4,8),i%2?'#c9c3b5':D,[22.3,3.4,-10.8+i*3.6],[0,0,-HP],1);
+ for(const z of[-5,5])m.add(sph(1.05,10),'#ff5a3c',[17.9,10,z],[0,0,0],2);return m}
+function jugTurret(o){const m=new Mod(),B=o.c,D=o.d,K='#1f1e1d';
+ m.add(cyl(7.4,8,1.2,24),K,[0,.4,0],[0,0,0],1).add(prism([[-10,.8],[6.6,.8],[9.6,3.4],[6,7.4],[-8,7.4]],13,1.1),B).add(box(5,4.4,9.6,.8),D,[-10.6,4,0]).add(box(4.2,5,6.4,.9),'#4a4b4e',[8.4,3.9,0]);
+ m.add(cyl(1.7,2.2,21,16),B,[19,4,0],[0,0,HP],1).add(cyl(2.5,2.5,4.2,16),D,[14.6,4,0],[0,0,HP]).add(cyl(2.05,2.05,1,16),'#4a4b4e',[21,4,0],[0,0,HP],1).add(cyl(2.7,2.7,3.6,16),K,[29.6,4,0],[0,0,HP],1);
+ for(const z of[-1,1]){m.add(box(10.5,3.4,1.1,.3),D,[-.6,4,z*7.1],[-z*.25,0,0]);for(let i=0;i<3;i++)m.add(cyl(.5,.5,2.2,8),K,[3+i*1.5,6.6,z*6.2],[z*.5,0,-.6],1)}
+ m.add(box(6,2.8,5.4,.7),B,[-2.6,8.7,0]).add(box(.5,1.1,4,.15),'#ff5a3c',[.5,8.9,0],[0,0,0],2).add(cyl(1.5,1.7,1.2,14),D,[-3.4,10.6,0]).add(box(5,.7,.7,.2),GUN,[-.6,11.4,0],[0,0,0],1);
+ m.limb([-8,7,-4.4],[-9.4,19,-4.8],.18,K,1).limb([-8,7,4.4],[-9,16,4.8],.18,K,1).add(box(4.4,2.6,.25,.1),D,[-11.4,17.4,-4.8]);return m}
 function heli(B='#94452f',D='#5f2d20'){const m=new Mod();
  m.add(sph(6,20),B,[0,0,0],[0,0,0],0,[2.1,1,.92]).add(sph(5,18),'#6f949f',[6.6,.9,0],[0,0,0],2,[1.25,.88,.88]).add(box(.6,7,.5,.2),D,[7.4,2.2,0],[0,0,-.9]).add(box(13,.5,.6,.2),D,[6,1.2,4.35],[0,0,-.03]).add(box(13,.5,.6,.2),D,[6,1.2,-4.35],[0,0,-.03]);
  m.limb([-9,1.5,0],[-27,3.6,0],2.4,B,0,1).add(prism([[-28.5,2.6],[-24.6,2.6],[-27,10],[-29.6,10]],1,.25),D).add(box(3,.5,9,.2),D,[-23.5,3.8,0]).add(box(9,3.4,5.4,1.2),D,[-2,6.2,0]).add(cyl(.7,.9,3,10),GUN,[-1,8.6,0],[0,0,0],1).add(cyl(1.3,1.3,2,10),'#1d1a18',[-7,6,1.5],[0,0,HP],1).add(cyl(1.3,1.3,2,10),'#1d1a18',[-7,6,-1.5],[0,0,HP],1);
@@ -245,17 +261,17 @@ export function makeView({HOV,WALLX,canvas,W,H}){
  /* ---- enemies, drawn in batches ---- */
  const inst=(m,n,ao)=>{const im=new THREE.InstancedMesh(m.geo(ao),MATS,n);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<n;i++)im.setColorAt(i,_c.setRGB(1,1,1));im.count=0;S.add(im);return im};
  const foot=o=>{const b=new Mod();torso(b,o);arms(b,o.u,1);rifle(b);const l=new Mod(),r=new Mod();legs(l,o.u,'#241b14',0);legs(r,o.u,'#241b14',0);return[inst(b,300),inst(l,300,-20),inst(r,300,-20)]};
- const hv={c:'#4a4442',d:'#8e2f22'},tk={c:'#94563c',d:'#6b3626'},bs={c:'#5c4640',d:'#92291f',boss:1};
- const K={grunt:foot({u:'#9c4a35',v:'#5e3527',h:'#b23a2a'}),runner:foot({u:'#d8ae22',v:'#6b5316',h:'#ffd21f',pack:0}),truck:[inst(truck(),60)],tank:[inst(tankHull(tk),60),inst(tankTurret(tk),60,0)],heavy:[inst(tankHull(hv),40),inst(tankTurret(hv),40,0)],boss:[inst(tankHull(bs),20),inst(tankTurret(bs),20,0)],heli:[inst(heli(),50,0),inst(rotor(),50,0)]};
+ const hv={c:'#4a4442',d:'#8e2f22'},tk={c:'#94563c',d:'#6b3626'},bs={c:'#5c4640',d:'#92291f',boss:1},jg={c:'#35373b',d:'#9c2118'};
+ const K={grunt:foot({u:'#9c4a35',v:'#5e3527',h:'#b23a2a'}),runner:foot({u:'#d8ae22',v:'#6b5316',h:'#ffd21f',pack:0}),truck:[inst(truck(),60)],tank:[inst(tankHull(tk),60),inst(tankTurret(tk),60,0)],heavy:[inst(tankHull(hv),40),inst(tankTurret(hv),40,0)],boss:[inst(tankHull(bs),20),inst(tankTurret(bs),20,0)],jug:[inst(jugHull(jg),14),inst(jugTurret(jg),14,0)],heli:[inst(heli(),50,0),inst(rotor(),50,0)]};
  const A=new THREE.Matrix4(),Bm=new THREE.Matrix4(),Cm=new THREE.Matrix4(),Z=V(1,1,1);const HA=72;
  function enemies(en,falls,time){for(const k in K)for(const m of K[k])m.count=0;
   const one=(e,ft)=>{const P=K[e.k],i=P[0].count;if(i>=P[0].instanceMatrix.count)return;let y=gy(e.x,e.y),sc=.72,rz=0,rx=0,b=1;
-   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=2.1;if(e.k==='truck')sc=1.08;if(e.k==='tank')sc=1.32;if(e.k==='heavy')sc=1.62;if(e.k==='heli')sc=1.6;
+   if(e.k==='heli')y+=HA+Math.sin(time*2+e.ph)*1.5;if(e.k==='boss')sc=2.1;if(e.k==='jug')sc=2.9;if(e.k==='truck')sc=1.08;if(e.k==='tank')sc=1.32;if(e.k==='heavy')sc=1.62;if(e.k==='heli')sc=1.6;
    if(ft!=null){const t=e.ft0-ft;if(e.e.r<9){rz=Math.min(1,t*4)*1.45*(e.ph>3?1:-1);y-=Math.max(0,t-.9)*9}else if(e.k==='heli'){y=Math.max(gy(e.x,e.y)+4,y-t*t*70);rx=t*1.2;b=.3}else{b=.13;y-=Math.max(0,t-2)*16}}else{if(e.k==='heli')rz=e.mov?-.12:.03;b=e.fl>0?1.9:1;if(e.e.r>9&&!e.e.air){rz=Math.sin(e.d*.17)*.012;y+=Math.sin(e.d*.3)*.2}}
    _q.setFromEuler(_e.set(rx,-e.a,rz,'YXZ'));A.compose(V(e.x,y,e.y),_q,V(sc,sc,sc));_c.setRGB(b,b,b*(e.slow>0?1.5:1));
    const st=(m,M)=>{m.setMatrixAt(i,M);m.setColorAt(i,_c);m.count=i+1};
    if(e.k==='grunt'||e.k==='runner'){const w=ft!=null?.2:!e.mov?.12:Math.sin(e.d*(e.k==='runner'?.2:.27)+e.ph)*(e.k==='runner'?.85:.55);A.multiply(Bm.makeTranslation(0,Math.abs(w)*.8-.6,0));st(P[0],e.k==='runner'?Cm.copy(A).multiply(Bm.makeRotationZ(-.12)):A);for(const s of[1,-1]){Cm.copy(A).multiply(Bm.makeTranslation(0,8.2,s*1.7)).multiply(Bm.makeRotationZ(w*s));st(P[s>0?1:2],Cm)}}
-   else{st(P[0],A);if(e.k==='tank'||e.k==='heavy'||e.k==='boss')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,11.4,0)).multiply(Bm.makeRotationY(Math.sin(time*.6+e.ph)*.25)));if(e.k==='heli')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,10.4,0)).multiply(Bm.makeRotationY(time*31)))}};
+   else{st(P[0],A);if(e.k==='tank'||e.k==='heavy'||e.k==='boss')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,11.4,0)).multiply(Bm.makeRotationY(Math.sin(time*.6+e.ph)*.25)));if(e.k==='jug')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-2.6,15.8,0)).multiply(Bm.makeRotationY(Math.sin(time*.4+e.ph)*.12)));if(e.k==='heli')st(P[1],Cm.copy(A).multiply(Bm.makeTranslation(-1,10.4,0)).multiply(Bm.makeRotationY(time*31)))}};
   for(const e of en)one(e);for(const e of falls)one(e,e.ft);
   for(const k in K)for(const m of K[k])if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
 
