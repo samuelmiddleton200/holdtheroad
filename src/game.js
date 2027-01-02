@@ -25,7 +25,7 @@ const SPEC={
  mortar:['Mega Bomb','Every shell blows up an area twice as wide.'],
  gren:['Grenade Storm','Throws 4 grenades at once at enemies within its range. Great for protecting the wall.'],
  how:['Triple Shot','Every third time it fires, it fires 3 shots in a row.'],
- mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit. Juggernauts take 5,000 damage instead.'],
+ mg:['Last Bullet','The last bullet of every magazine destroys the strongest enemy on the field in one hit.'],
  jav:['Twin Missiles','Fires 2 missiles at once, at 2 different targets.'],
  sniper:['Piercing Shot','One bullet with double damage that goes through everything in its path.'],
  gat:['Endless Belt','Never stops to reload.'],
@@ -38,24 +38,32 @@ const upInfo=t=>{const far=T[t.type].yd>=90;return[0,['Better Ammo','+30% damage
 const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:[17,11],how:[32,27],gat:[21,24],tank:[40,25],drone:[6,32],himars:[15,32],heli:[46,HOV-WH-10]};
 /* ---------- their army ---------- */
 // yd/sec, health, damage per second at the wall. Score = health x speed x sqrt(damage), with one red troop = .25 (health was halved twice, so score was too)
-const EN={grunt:['red troops',5.4,3,.25],runner:['yellow bombers',10.2,8,.5],truck:['troop trucks',10.5,8,2],heli:['choppers',18,14,3.75],tank:['tanks',4.2,18,6.25],heavy:['heavy tanks',3,28,8.75],boss:['war machines',2.7,40,12.5],jug:['juggernauts',2,70,90]};
-const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2},jug:{r:32,stop:[255,275],cd:3}};
-const E={},UNIT=10*3.6*Math.sqrt(3);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:{grunt:22,runner:16,truck:100,heli:165,tank:700,heavy:1750,boss:3250,jug:35000}[k],sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
+const EN={grunt:['red troops',5.4,3,.25],runner:['yellow bombers',10.2,8,.5],truck:['troop trucks',10.5,8,2],heli:['choppers',18,14,3.75],tank:['tanks',4.2,18,6.25],heavy:['heavy tanks',3,28,8.75],boss:['war machines',2.7,40,12.5],ali:['Alligators',14.4,22,10],panzer:['Panzers',1.89,60,27]};
+const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2},ali:{r:15,air:1,stop:[280,350],cd:.4},panzer:{r:23,stop:[190,215],cd:2.6}};
+const E={},UNIT=10*3.6*Math.sqrt(3);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:{grunt:22,runner:16,truck:100,heli:165,tank:700,heavy:1750,boss:3250,ali:450,panzer:7500}[k],sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
 const PERK={cash:{n:'War chest',d:'+$50 starting cash'},dmg:{n:'Better ammo',d:'+5% damage for all troops'},pay:{n:'Hazard pay',d:'+5% chance a kill pays double'},life:{n:'Thicker walls',d:'+15% wall health'}};
 const PCOST=[10,20,40,75],WIN=100,SUP=[0,25,40,55,70,85],SUPC=[150,250,400,600,850];
 const BUD=[8,10,13,16,20,25,31,39,50,63,75,89,107,126,148,173,204,236,267,295,324,351,383,421,470,527,594,662,730,792,849,906,967,1037,1123,1220,1328,1444,1564,1683,1801,1921,2039,2155,2276,2407,2554,2717,2898,3097,3316,3542,3783,4034,4292,4560,4836,5120,5411,5711,6021,6342,6677,7022,7397,7782,8198,8634,9093,9582,10084,10600,11126,11653,12188,12736,13306,13899,14507,15137,15782,16445,17124,17821,18541,19278,20018,20748,21436,22088,22681,23242,23784,24308,24828,25367,25904,26459,27020,27580,28159,28744,29339,29942,30563,31184,31811,32458,33104,33768,34432,35114,35806,36508,37218,37939,38669,39408,40157,40915,41697,42476,43279,44077,44901,45735,46581,47437,48304,49183,50074,50975,51905,52831,53786,54737,55719,56714,57721,58743,59780,60832,61897,62979,64096,65209,66359,67507,68691,69895,71119,72361,73624,74909,76236,77565,78916,80314,81739,83189,84645,86151,87687,89277,90877,92510,94202,95907,97675,99483,101333,103226,105165,107152,109189,111278,113450,115650,117940,120293,122712,125200,127761,130397,133145,135945,138864,141843,144951,148160,151476,154902,158446,162148,165942,169908,173978,178234,182646,187221],budget=w=>.25*(w<=200?BUD[w-1]:Math.round(BUD[199]*Math.pow(1.03,w-200)));
 const income=w=>100+w;
 // set prices: what each enemy pays when killed, in every round. The first 10 rounds pay $20 extra for clearing them
-const PAY={grunt:1,runner:2,truck:3,heli:5,tank:10,heavy:20,boss:35,jug:150};
-const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40,jug:55},CAP={grunt:130,runner:110,truck:45,heli:30,tank:45,heavy:30,boss:19,jug:4};
+const PAY={grunt:1,runner:2,truck:3,heli:5,tank:10,heavy:20,boss:35,ali:15,panzer:60};
+const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40,ali:60,panzer:55},CAP={grunt:130,runner:110,truck:45,heli:30,tank:45,heavy:30,boss:19,ali:14,panzer:8};
 // opening rounds, plus the first look at each new troop (that troop and a few reds, nothing else)
-const SET={1:{grunt:8},2:{grunt:11},3:{runner:4,grunt:4},4:{grunt:16},5:{runner:9},6:{truck:2,grunt:6},7:{grunt:22,runner:4},8:{truck:4},9:{runner:16,grunt:8},10:{heli:2,grunt:12},11:{grunt:42},12:{truck:7,runner:6},13:{heli:4},14:{runner:34},15:{tank:2,grunt:15},16:{truck:12,grunt:20},17:{tank:5},28:{heavy:4,grunt:30},29:{runner:60,heli:8},30:{heavy:9},40:{boss:4,grunt:40},41:{truck:32,runner:30},42:{boss:9},55:{jug:1,grunt:20},58:{jug:2}};
-const REC=[{grunt:1},{grunt:6,truck:1},{grunt:2,runner:4,heli:1},{runner:1},{truck:1},{heli:1},{tank:1,grunt:5},{tank:1},{heavy:1,runner:6},{heavy:1,tank:2},{boss:1,grunt:9},{boss:1,heavy:2},{heli:1,truck:2},{heli:1,tank:1},{boss:1,heli:2,runner:6},{truck:2,runner:5},{heavy:1,heli:2},{boss:1},{grunt:8,heavy:1},{tank:2,truck:3,grunt:7},{heavy:1},{runner:3,grunt:4},{boss:1,truck:5},{tank:1,runner:5},{jug:1},{jug:1,grunt:20},{jug:1,heavy:4},{jug:1,heli:7},{jug:1,runner:22}];
+const SET={1:{grunt:8},2:{grunt:11},3:{runner:4,grunt:4},4:{grunt:16},5:{runner:9},6:{truck:2,grunt:6},7:{grunt:22,runner:4},8:{truck:4},9:{runner:16,grunt:8},10:{heli:2,grunt:12},11:{grunt:42},12:{truck:7,runner:6},13:{heli:4},14:{runner:34},15:{tank:2,grunt:15},16:{truck:12,grunt:20},17:{tank:5},28:{heavy:4,grunt:30},29:{runner:60,heli:8},30:{heavy:9},40:{boss:4,grunt:40},41:{truck:32,runner:30},42:{boss:9},55:{panzer:2,grunt:40},58:{panzer:2},60:{panzer:1,ali:5}};
+const REC=[{grunt:1},{grunt:6,truck:1},{grunt:2,runner:4,heli:1},{runner:1},{truck:1},{heli:1},{tank:1,grunt:5},{tank:1},{heavy:1,runner:6},{heavy:1,tank:2},{boss:1,grunt:9},{boss:1,heavy:2},{heli:1,truck:2},{heli:1,tank:1},{boss:1,heli:2,runner:6},{truck:2,runner:5},{heavy:1,heli:2},{boss:1},{grunt:8,heavy:1},{tank:2,truck:3,grunt:7},{heavy:1},{runner:3,grunt:4},{boss:1,truck:5},{tank:1,runner:5},{panzer:1},{panzer:1,grunt:12},{panzer:1,heavy:3},{panzer:1,tank:4},{ali:1},{ali:1,tank:2},{ali:1,grunt:8},{panzer:1,ali:2}];
+// from round 62, every other round is an assault: a minute of fast attacks in bursts while Panzers roll in behind them
+const RUSH=[{runner:11,heli:4,panzer:1},{ali:3,runner:9,panzer:1},{heli:5,ali:2,panzer:1},{truck:5,runner:7,ali:2,panzer:1},{heli:4,boss:2,runner:7,panzer:1}],isRush=w=>w>=62&&w%2===0,BURST=12,
+ rushAt={runner:0,truck:1,heli:4,ali:7,boss:2,panzer:0};
+function rush(w){const rc=RUSH[(w-62)/2%5],m=RM(w),n={};for(const t in rc)n[t]=t==='panzer'?PZ(w):Math.round(rc[t]*m);
+ const o=Object.keys(E).filter(k=>n[k]).map(k=>k==='panzer'||k==='boss'?{t:k,n:n[k],gap:50/n[k],at:rushAt[k]}:{t:k,n:n[k],gap:k==='truck'?.5:.15,at:rushAt[k],p:5});o.n=n;o.id=-2-(w-62)/2%5;o.hp=1;o.x=1;o.tot=pts(n);o.rush=1;return o}
+const RM=w=>15+(w-62)*.7,PZ=w=>Math.round(12+(w-62)*.8);
+// seconds into the round that unit i of a group drives in
+const inAt=(g,i)=>{if(!g.p)return g.at+i*g.gap;const k=Math.floor(i*g.p/g.n);return g.at+k*BURST+(i-Math.ceil(k*g.n/g.p))*g.gap};;
 const memo={};let RSEED=1;
 // most of each kind on the field at once; the rest wait off screen until there is room
-const LANE=[.11,.305,.5,.695,.89],ROOM={grunt:200,runner:200,truck:45,heli:36,tank:45,heavy:30,boss:15,jug:6};
-// how much road each big vehicle takes up; juggernauts only fit on lanes 2 and 4
-const LEN=k=>k==='jug'?150:k==='boss'?98:64,laneOk=(k,l)=>k!=='jug'||l===1||l===3;
+const LANE=[.11,.305,.5,.695,.89],ROOM={grunt:200,runner:200,truck:45,heli:36,tank:45,heavy:30,boss:15,ali:24,panzer:10};
+// how much road each big vehicle takes up
+const LEN=k=>k==='panzer'?112:k==='boss'?98:64;
 const units=n=>Object.values(n).reduce((a,b)=>a+b,0),pts=n=>Object.keys(n).reduce((a,k)=>a+n[k]*E[k].score,0),main=n=>Object.keys(n).sort((a,b)=>n[b]*E[b].score-n[a]*E[a].score)[0];
 function pickRound(w){const S=budget(w),base=S<75?S:Math.min(225,75*Math.pow(S/75,.33));
  if(SET[w])return SET[w];
@@ -67,10 +75,10 @@ function pickRound(w){const S=budget(w),base=S<75?S:Math.min(225,75*Math.pow(S/7
   const bm=Math.max(1,S/base);if(mult>bm*3.2)v-=4*Math.log(mult/bm/3.2)+1;if(mult<.9)v-=3;if(v>bv){bv=v;best=n;best_id=id}});
  pickRound.id=best_id;return best}
 let best_id=-1;
-function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];pickRound.id=-1;const n=pickRound(w),id=pickRound.id,S=budget(w)*(w===FROM[Object.keys(n)[0]]&&w>1?.75:1),K=Object.keys(E),tot=pts(n),U=units(n);
+function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];if(isRush(w))return memo[key]=rush(w);pickRound.id=-1;const n=pickRound(w),id=pickRound.id,S=budget(w)*(w===FROM[Object.keys(n)[0]]&&w>1?.75:1),K=Object.keys(E),tot=pts(n),U=units(n);
  // enemy health is the same in every round, forever (user's rule): o.hp stays 1
  // later rounds get harder by sending more of the same mix: up to 5x as many by round 100
- const more=w>100?5+(w-100)*.03:1+4*Math.max(0,w-15)/85,x=Math.max(1,Math.min(more,S/tot,900/U)),len=Math.min(19,6+U*.13+Math.min(5,w*.1))*Math.sqrt(x),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5,jug:0},one=Object.keys(n).length===1;
+ const more=w>100?5+(w-100)*.03:1+4*Math.max(0,w-15)/85,x=w===55||w===60?1:Math.max(1,Math.min(more,S/tot,900/U)),len=Math.min(19,6+U*.13+Math.min(5,w*.1))*Math.sqrt(x),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5,ali:4,panzer:0},one=Object.keys(n).length===1;
  const o=K.filter(k=>n[k]).map(k=>({t:k,n:Math.round(n[k]*x),gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/Math.round(n[k]*x)),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=1;o.x=x;o.tot=tot;return memo[key]=o}
 /* ---------- state ---------- */
 const KEY='holdtheroad5';
@@ -103,16 +111,16 @@ function upWall(){const l=G.w[0].lv;if(l>2||!pay(WUP[l]))return;G.w.forEach((w,i
 function repair(l){let any=0;for(const i of l){let c=repCost(i);if(!c)continue;const w=G.w[i];if(c>G.cash){const f=G.cash/c;w.hp+=(wmax(w.lv)-w.hp)*f;G.cash=0}else{G.cash-=c;w.hp=wmax(w.lv)}any=1}snd(any?'build':'no');save();ui()}
 function supply(){if(G.sup>4||!pay(SUPC[G.sup]))return;G.sup++;snd('up');pop(30,H*.8,'Supply line '+G.sup,24);save();ui()}
 function nextWave(){if(G.over)return;takeSnap();for(const t of G.tw){t.mag=magOf(t);t.cd=0;t.cd2=0;t.idle=0;t.used=0}G.wave++;G.next=-1;const w=G.wave;let n=0;
- for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+g.at+i*g.gap,w,pv:PAY[g.t]});n++}G.q.sort((a,b)=>a.at-b.at);G.live[w]=n;pop(0,0,(waveOf(w).some(q=>q.t==='jug')?'Juggernauts! ':w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
+ for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+inAt(g,i),w,pv:PAY[g.t]});n++}G.q.sort((a,b)=>a.at-b.at);G.live[w]=n;pop(0,0,(waveOf(w).rush?'Assault! ':w===60?'Alligators! ':waveOf(w).some(q=>q.t==='panzer')?'Panzers! ':w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
 function spawn(q,x,y,lane){const e=E[q.t],hp=e.hp*waveOf(q.w).hp,veh=e.r>9&&!e.air,ln=lane!=null?lane:Math.floor(R(0,LANE.length));
  const o={k:q.t,e,w:q.w,pv:q.pv||0,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?LANE[ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
 function gone(e){G.live[e.w]--;if(G.live[e.w]<=0){delete G.live[e.w];cleared(e.w)}}
 function cleared(w){if(G.over)return;let c=income(w)+SUP[G.sup];for(const t of G.tw)c+=t.s.inc||0;G.cash+=c;pop(0,0,'+$'+c+' wave pay',0,1);snd('cash');for(const q of G.w)if(q)q.hp=Math.min(wmax(q.lv),q.hp+wmax(q.lv)*.08);
  if(w===WIN&&!G.won){G.won=1;return end(true)}save();ui()}
-function kill(e,t,free){if(e.dead)return;e.dead=1;e.ft=e.ft0=e.e.r<9?1.5:e.k==='heli'?.8:3;e.fl=0;const air=e.e.air;
+function kill(e,t,free){if(e.dead)return;e.dead=1;e.ft=e.ft0=e.e.r<9?1.5:e.e.air?.8:3;e.fl=0;const air=e.e.air;
  if(!free){G.kills++;const x2=Math.random()<meta.perk.pay*.05,p=e.pv*(x2?2:1);G.cash+=p;if(p>=1)pop(e.x,e.y,(x2?'2× ':'')+'+$'+Math.round(p),air?view.HA+10:22)}
  if(!free||e.e.r>9)falls.push(e);
- if(e.e.r>9){{const z={truck:38,tank:46,heavy:58,boss:85,jug:130,heli:42}[e.k];fireBoom(e.x,e.y,z,air?view.HA:8,1);if(!air)dirtBoom(e.x,e.y,z*.45);}if(!air)view.scorch(e.x,e.y,e.e.r*1.3);snd('boom');shake=Math.max(shake,e.k==='jug'?20:e.k==='boss'?12:3)}
+ if(e.e.r>9){{const z={truck:38,tank:46,heavy:58,boss:85,panzer:100,heli:42,ali:56}[e.k];fireBoom(e.x,e.y,z,air?view.HA:8,1);if(!air)dirtBoom(e.x,e.y,z*.45);}if(!air)view.scorch(e.x,e.y,e.e.r*1.3);snd('boom');shake=Math.max(shake,e.k==='panzer'?15:e.k==='boss'?12:3)}
  else for(let i=0;i<3;i++)puff(e.x+R(-4,4),e.y+R(-4,4),2,{r:4,r2:13,l:.7,c:'#a08a68',a:.45,vh:7});gone(e)}
 function hurt(e,d,t){if(e.dead)return;const s=t.s,ar=s.pierce?0:e.e.ar*(s.cone?.35:1);d*=ar?.5:1;e.hp-=d;e.fl=.08;if(s.slow)e.slow=1;if(e.hp<=0)kill(e,t)}
 function blast(x,y,r,d,t,h){for(const e of G.en){if(!!e.e.air!==(h>30))continue;const q=Math.hypot(e.x-x,e.y-y)-e.e.r*.5;if(q<r)hurt(e,d*(q<r*.5?1:.65),t)}}
@@ -146,18 +154,17 @@ function update(dt){G_t+=dt;
  if(busy()&&(G.fixT=(G.fixT||0)+dt)>=1){G.fixT-=1;G.w.forEach((w,i)=>{const m=w&&wmax(w.lv);if(!w||G.over||w.hp>=m)return;const e=G.tw.find(t=>t.wall===i&&t.s.sp==='rifle');if(!e)return;w.hp=Math.min(m,w.hp+m*.02);for(let k=0;k<4;k++)puff(WALLX[i]+26,e.y+R(-30,30),R(6,WH),{r:2.5,r2:7,l:.6,c:'#b9e06a',a:.7,vh:14,add:1})})}
  if(G.q.length&&G.q.some(q=>q.at<=G_t)){const on={},end=LANE.map(()=>0);for(const e of G.en){on[e.k]=(on[e.k]||0)+1;if(e.ln>=0)end[e.ln]=Math.max(end[e.ln],e.x+LEN(e.k))}
   // vehicles drive in one behind the other: each waits for a lane with room
-  G.q=G.q.filter(q=>{if(q.at>G_t||(on[q.t]||0)>=ROOM[q.t])return true;const e=E[q.t];if(e.r>9&&!e.air){const free=LANE.map((_,l)=>l).filter(l=>laneOk(q.t,l)&&end[l]+LEN(q.t)-64<=W+(q.t==='jug'?130:75));if(!free.length)return true;const l=free[Math.floor(Math.random()*free.length)];const X0=W+(q.t==='jug'?130:75);spawn(q,X0,LANE[l]*H,l);end[l]=X0+LEN(q.t)}else spawn(q);on[q.t]=(on[q.t]||0)+1;return false})}
+  G.q=G.q.filter(q=>{if(q.at>G_t||(on[q.t]||0)>=ROOM[q.t])return true;const e=E[q.t];if(e.r>9&&!e.air){const free=LANE.map((_,l)=>l).filter(l=>end[l]+LEN(q.t)-64<=W+(q.t==='panzer'?100:75));if(!free.length)return true;const l=free[Math.floor(Math.random()*free.length)];const X0=W+(q.t==='panzer'?100:75);spawn(q,X0,LANE[l]*H,l);end[l]=X0+LEN(q.t)}else spawn(q);on[q.t]=(on[q.t]||0)+1;return false})}
  for(const e of G.en){if(e.dead)continue;if(e.slow>0)e.slow-=dt;e.fl-=dt;const i=wallFor(e),wx=WALLX[i]+31,dist=e.x-wx;let go=dist>e.stop;
-  if(e.ln>=0&&go)for(const o of G.en)if(o!==e&&!o.dead&&o.ln===e.ln&&e.x>o.x&&e.x-o.x<(e.k==='jug'&&o.k==='jug'?150:e.k==='jug'||o.k==='jug'?112:e.k==='boss'||o.k==='boss'?96:62)){go=!!o.mov&&e.e.sp<=o.e.sp;break}
+  if(e.ln>=0&&go)for(const o of G.en)if(o!==e&&!o.dead&&o.ln===e.ln&&e.x>o.x&&e.x-o.x<(e.k==='panzer'||o.k==='panzer'?108:e.k==='boss'||o.k==='boss'?96:62)){go=!!o.mov&&e.e.sp<=o.e.sp;break}
   e.mov=go?1:0;
-  if(e.k==='jug'&&Math.random()<dt*7)puff(e.x+46,e.y+(Math.random()<.5?-13:13),60,{vx:R(2,12),vh:R(14,24),r:4,r2:R(12,20),l:R(1,1.8),c:'#37322e',a:.5});
   if(go){const v=spd(e)*dt;e.x-=v;e.d+=v;if(e.e.r<9){const s=Math.sin(e.d*.05+e.ph)*.22;e.y=Math.min(H-14,Math.max(14,e.y+s*v));e.a=Math.PI-s*.8}}
   if(dist>e.stop+(e.ln>=0?75:4))continue;
   if(e.k==='runner'){if(dist<=e.stop+1){boom(e.x-3,e.y,26,8);snd('boom');shake=Math.max(shake,3);hitWall(i,e.e.dmg);kill(e,null,1)}continue}
   if(e.k==='truck'&&!e.un&&!go){e.un=1;const n=2;G.live[e.w]+=n;for(let k=0;k<n;k++)spawn({t:'grunt',w:e.w},e.x+R(8,24),Math.max(14,Math.min(H-14,e.y+(k%2?1:-1)*R(12,24))));dust(e.x+10,e.y,3)}
   if(jammed(e))continue;
-  e.acd-=dt;if(e.acd<=0&&e.x<W-8){e.acd+=e.e.cd*R(.85,1.15);const big=e.k==='tank'||e.k==='heavy'||e.k==='boss'||e.k==='jug',h0=e.e.air?view.HA-4:big?(e.k==='jug'?58:e.k==='boss'?35:23):11,ml=big?(e.k==='jug'?96:e.k==='boss'?61:38):e.e.air?27:10,ty=e.y+R(-16,16),hh=R(8,WH);
-   muzzle(e.x-ml,e.y,h0,Math.PI,big?(e.k==='jug'?64:e.k==='boss'?44:30):e.e.air?18:11,big?1:.12);bullet(e.x-ml,e.y,h0,wx,ty,hh,big?{see:1,w:1.5,len:24,c:'#ffb45a'}:{see:.3});if(big)for(let i=0;i<6;i++){const q=Math.PI+R(-.5,.5),d=R(20,80);puff(e.x-ml,e.y,h0,{vx:Math.cos(q)*d,vy:Math.sin(q)*d,vh:R(2,10),r:9,r2:R(20,34),l:R(.6,1.1),c:'#c9c1b0',a:.4})}if(big){boom(wx,ty,e.k==='jug'?52:e.k==='boss'?34:20,hh);snd('thump')}else if(Math.random()<.5)puff(wx,ty,hh,{r:3,r2:11,l:.5,c:'#b8a888',a:.5,vh:5});snd(big?'boom':'rifle');hitWall(i,e.e.dmg)}
+  e.acd-=dt;if(e.acd<=0&&e.x<W-8){e.acd+=e.e.cd*R(.85,1.15);const big=e.k==='tank'||e.k==='heavy'||e.k==='boss'||e.k==='panzer',h0=e.e.air?view.HA-4:big?(e.k==='panzer'?36:e.k==='boss'?35:23):11,ml=big?(e.k==='panzer'?80:e.k==='boss'?61:38):e.e.air?27:10,ty=e.y+R(-16,16),hh=R(8,WH);
+   muzzle(e.x-ml,e.y,h0,Math.PI,big?(e.k==='panzer'?52:e.k==='boss'?44:30):e.e.air?18:11,big?1:.12);bullet(e.x-ml,e.y,h0,wx,ty,hh,big?{see:1,w:1.5,len:24,c:'#ffb45a'}:{see:.3});if(big)for(let i=0;i<6;i++){const q=Math.PI+R(-.5,.5),d=R(20,80);puff(e.x-ml,e.y,h0,{vx:Math.cos(q)*d,vy:Math.sin(q)*d,vh:R(2,10),r:9,r2:R(20,34),l:R(.6,1.1),c:'#c9c1b0',a:.4})}if(big){boom(wx,ty,e.k==='panzer'?42:e.k==='boss'?34:20,hh);snd('thump')}else if(Math.random()<.5)puff(wx,ty,hh,{r:3,r2:11,l:.5,c:'#b8a888',a:.5,vh:5});snd(big?'boom':'rifle');hitWall(i,e.e.dmg)}
  }
  G.en=G.en.filter(e=>!e.dead);if(G.over)return;
  for(const w of G.w)if(w)w.fl-=dt;
@@ -197,7 +204,7 @@ function update(dt){G_t+=dt;
    snd({rifle:'rifle',mg:'mg',sniper:'sniper',gren:'thump',jav:'rocket',gat:s.laser?'fire':'mg',tank:'boom',drone:'rocket',heli:'mg'}[t.type]);
    {const hit=best;
    if(s.sp==='sniper'){const L=Math.min((W+20-mx)/Math.max(.05,c),n>.001?(H+10-my)/n:n<-.001?(-10-my)/n:1e9),X=mx+c*L,Y=my+n*L;bullet(mx,my,h,X,Y,eh,{see:1,w:.7,len:22});tracers.push({x:mx,y:my,h,X,Y,H:eh,l:.1,m:.1,w:.6,beam:'#ffe2a0'});for(const e of G.en.slice())if(!e.dead&&e.x<W+6&&(e===hit||(e.x-bx)*c+(e.y-by)*n>0&&Math.abs((e.x-bx)*n-(e.y-by)*c)<e.e.r+2)){hitFx(e,e.x,e.y,e.e.air?view.HA:e.e.r>9?15:8);hurt(e,D,t)}}else hurt(hit,D,t);
-   if(last&&s.sp==='mg'){let q=null;for(const e of G.en)if(!e.dead&&e.x<W+6&&(!q||e.max>q.max||e.max===q.max&&e.hp>q.hp))q=e;if(q){const H2=q.e.air?view.HA:q.e.r>9?15:8;tracers.push({x:mx,y:my,h,X:q.x,Y:q.y,H:H2,l:.25,m:.25,w:2.2,beam:'#ff9a4a'});hitFx(q,q.x,q.y,H2);pop(q.x,q.y,'Last bullet!',H2+26);hurt(q,q.k==='jug'?5000:1e9,t)}}
+   if(last&&s.sp==='mg'){let q=null;for(const e of G.en)if(!e.dead&&e.x<W+6&&(!q||e.max>q.max||e.max===q.max&&e.hp>q.hp))q=e;if(q){const H2=q.e.air?view.HA:q.e.r>9?15:8;tracers.push({x:mx,y:my,h,X:q.x,Y:q.y,H:H2,l:.25,m:.25,w:2.2,beam:'#ff9a4a'});hitFx(q,q.x,q.y,H2);pop(q.x,q.y,'Last bullet!',H2+26);hurt(q,1e9,t)}}
    if(s.rail){let q=null,qd=1e9;for(const e of G.en){if(e===hit||e.dead||e.x<hit.x-5)continue;const w=Math.hypot(e.x-hit.x,(e.y-hit.y)*2);if(w<qd){qd=w;q=e}}if(q&&qd<180){tracers.push({x:hit.x,y:hit.y,h:eh,X:q.x,Y:q.y,H:q.e.air?view.HA:5,l:.12,m:.12,w:1.6,beam:'#7fd0ff'});hurt(q,D*.5,t)}}}
   }}
  for(const s of shells){s.t+=dt;if(s.t<0)continue;const k=Math.min(1,s.t/s.f),e=s.tg;if(e&&!e.dead){s.x1=e.x;s.y1=e.y;s.h1=e.e.air?view.HA:e.e.r>9?9:4}
@@ -212,7 +219,7 @@ shells=shells.filter(s=>!s.done);
 
 function fx(dt){for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.h+=p.vh*dt;const k=Math.pow(.05,dt);p.vx*=k;p.vy*=k;if(p.g)p.vh-=p.g*dt;if(p.h<.5)p.h=.5}
  parts=parts.filter(p=>p.l>0);if(parts.length>1900)parts.splice(0,parts.length-1900);flash.i=Math.max(0,flash.i-dt*9);
- for(const e of falls){e.ft-=dt;if(e.e.r>9){const hh=e.k==='heli'?Math.max(6,view.HA-(e.ft0-e.ft)**2*110):13;if(Math.random()<dt*20)puff(e.x+R(-7,7),e.y+R(-5,5),hh,{r:10,r2:38,l:1.8,c:'#3a2a20',c2:'#161412',cm:.3,a:.62,vh:34});if(Math.random()<dt*30)puff(e.x+R(-9,9),e.y+R(-6,6),hh-3,{r:R(10,17),r2:4,l:R(.25,.5),c:'#ffb648',c2:'#f0480f',cm:.7,a:.95,vh:34,add:1})}if(e.k==='heli'&&e.ft<=0){fireBoom(e.x,e.y,40,4,1);dirtBoom(e.x,e.y,22)}}falls=falls.filter(e=>e.ft>0);
+ for(const e of falls){e.ft-=dt;if(e.e.r>9){const hh=e.e.air?Math.max(6,view.HA-(e.ft0-e.ft)**2*110):13;if(Math.random()<dt*20)puff(e.x+R(-7,7),e.y+R(-5,5),hh,{r:10,r2:38,l:1.8,c:'#3a2a20',c2:'#161412',cm:.3,a:.62,vh:34});if(Math.random()<dt*30)puff(e.x+R(-9,9),e.y+R(-6,6),hh-3,{r:R(10,17),r2:4,l:R(.25,.5),c:'#ffb648',c2:'#f0480f',cm:.7,a:.95,vh:34,add:1})}if(e.k==='heli'&&e.ft<=0){fireBoom(e.x,e.y,40,4,1);dirtBoom(e.x,e.y,22)}}falls=falls.filter(e=>e.ft>0);
  for(const t of tracers)t.l-=dt;tracers=tracers.filter(t=>t.l>0);for(const p of pops){p.l-=dt;p.r+=dt*(p.big?8:22)}pops=pops.filter(p=>p.l>0);if(pops.length>40)pops.splice(0,pops.length-40);shake=Math.max(0,shake-dt*22)}
 const pop=(x,y,s,h,big)=>{if(big)for(const p of pops)if(p.big)p.l=Math.min(p.l,.15);pops.push({x,y,s,h,big,r:0,l:big?2:.8})};
 function puff(x,y,h,o){parts.push(Object.assign({x,y,h,vx:R(-3,3),vy:R(-3,3),vh:0,m:o.l,rot:R(0,6)},o))}
@@ -278,7 +285,7 @@ function draw(ms){if(!G)return;view.render({time,tw:G.tw,walls:G.w,en:G.en,falls
   if(x0!=null){const xs=WALLX[G.w[2]?2:G.w[1]?1:0]+28,lx=P2(x0+rg,H/2,2)[0],a=P2(xs,-14,2),b=P2(xs,H+14,2);X.beginPath();X.moveTo(...a);X.lineTo(lx,a[1]);X.lineTo(lx,b[1]);X.lineTo(...b);X.closePath();X.fillStyle='rgba(255,236,170,.1)';X.fill();X.beginPath();X.moveTo(lx,a[1]);X.lineTo(lx,b[1]);X.strokeStyle='rgba(255,236,170,.9)';X.lineWidth=2;X.stroke()}}
  for(const t of G.tw){const q=P2(t.x-20,t.y+Math.min(15,t.size*CW/2-2),WH-1),on=sel&&sel.t===t;X.strokeStyle='rgba(25,20,8,.7)';X.lineWidth=2;X.fillStyle=on?'#fff':'#f6c84f';if(t.lv===MAXLV)medal(q[0],q[1],on?1.2:1);else for(let i=0;i<t.lv-1;i++)star(q[0]+(i-(t.lv-2)/2)*9.5,q[1],4.6);
   if(canTap(t)){const w=tapAt(t),k=1+Math.sin(time*6)*.08;X.beginPath();X.roundRect(w[0]-21*k,w[1]-11*k,42*k,22*k,11*k);X.fillStyle='#7a35b8';X.fill();X.strokeStyle='#f6c84f';X.lineWidth=2;X.stroke();txt('TAP',w[0],w[1]+5,14,'#fff')}}
- for(const e of G.en)if(e.hp<e.max){const q=P2(e.x,e.y,e.e.air?view.HA+30:e.k==='jug'?104:e.k==='boss'?68:e.e.r>9?40:23),w=e.k==='jug'?84:e.k==='boss'?52:e.e.r>9?32:12,h=e.e.r>9?3.4:2.2;X.fillStyle='rgba(18,15,8,.7)';X.fillRect(q[0]-w/2-1,q[1]-1,w+2,h+2);X.fillStyle=e.hp/e.max>.4?'#ffb05a':'#f0693a';X.fillRect(q[0]-w/2,q[1],w*Math.max(0,e.hp/e.max),h)}
+ for(const e of G.en)if(e.hp<e.max){const q=P2(e.x,e.y,e.e.air?view.HA+30:e.k==='panzer'?74:e.k==='boss'?68:e.e.r>9?40:23),w=e.k==='panzer'?60:e.k==='boss'?52:e.e.r>9?32:12,h=e.e.r>9?3.4:2.2;X.fillStyle='rgba(18,15,8,.7)';X.fillRect(q[0]-w/2-1,q[1]-1,w+2,h+2);X.fillStyle=e.hp/e.max>.4?'#ffb05a':'#f0693a';X.fillRect(q[0]-w/2,q[1],w*Math.max(0,e.hp/e.max),h)}
  for(const p of pops){X.globalAlpha=Math.min(1,p.l*2.5);const q=p.big?[cw*.6,ch*.36-p.r]:P2(p.x,p.y,p.h+p.r);txt(p.s,q[0],q[1],p.big?22:13,'#ffe08a',p.big?800:700)}X.globalAlpha=1}
 let fitted=0,rot=0,VW=1,VH=1;function fit(){VW=innerWidth;VH=innerHeight;
  // the home screen app on iPhone can report a height that is too short, so trust the real screen there
@@ -309,7 +316,7 @@ function panel(){$('side').style.display='none';$('buy').style.display='none';co
   P.append(btn('sell','Sell<small>+$'+sellFor(t)+'</small>',()=>sell(t)));return}
  if(sel&&sel.wall!=null){const i=sel.wall,w=G.w[i];if(!w){P.append(info(WNAME[i],'12 more spaces for troops, closer to the fight. The enemy has to break it first.'),btn('opt'+no(WCOST[i]),'<strong>Build wall <b>$'+WCOST[i]+'</b></strong>'+wmax(G.w[0].lv)+' health',()=>buildWall(i)));return}
   P.append(info(WNAME[i],WLN[w.lv]+'<br>'+Math.ceil(w.hp)+' / '+wmax(w.lv)+' health'));if(w.lv<3)P.append(btn('opt'+no(WUP[w.lv]),'<strong>'+WLN[w.lv+1]+' <b>$'+WUP[w.lv]+'</b></strong>'+'All walls: '+wmax(w.lv+1)+' health',()=>upWall()));const c=repCost(i);P.append(btn('opt'+(c?'':' no'),'<strong>Repair <b>'+(c?'$'+c:'')+'</b></strong>'+(c?'Back to full health':'No damage'),()=>repair([i])));return}
- const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next'+(wv.hp>=1.05?' (health ×'+wv.hp.toFixed(1)+')':'')+': '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),has('jug')?'Juggernauts shell your walls from out of rifle range. Bring troops that shoot far.':has('boss')?'The big one. Everything you have, on it.':has('heli')?'Choppers are fast and fly right over your front walls.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
+ const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next'+(wv.hp>=1.05?' (health ×'+wv.hp.toFixed(1)+')':'')+': '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),wv.rush?'An assault: fast attacks for a full minute, with Panzers rolling in behind them.':has('ali')?'Alligators are armored choppers. They fly over your front walls and take far more hits.':has('panzer')?'Panzers are their best tanks. Slow, but very hard to stop.':has('boss')?'The big one. Everything you have, on it.':has('heli')?'Choppers are fast and fly right over your front walls.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
  const c=repAll();if(c)P.append(btn('opt sm','<strong>Repair <b>$'+c+'</b></strong>All walls',()=>repair([0,1,2])));
  if(G.w[0].lv<3){const l=G.w[0].lv;P.append(btn('opt sm'+no(WUP[l]),'<strong>Walls <b>$'+WUP[l]+'</b></strong>'+WLN[l+1]+', '+wmax(l+1),()=>upWall()))}
  if(G.sup<5)P.append(btn('opt sm'+no(SUPC[G.sup]),'<strong>Supply <b>$'+SUPC[G.sup]+'</b></strong>+$'+SUP[G.sup+1]+' a wave'+(G.sup?', now $'+SUP[G.sup]:''),supply))}
