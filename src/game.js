@@ -39,7 +39,7 @@ const MZ={rifle:[8,11],mg:[22,10],mortar:[6,17],sniper:[21,11],gren:[17,11],jav:
 /* ---------- their army ---------- */
 // yd/sec, health, damage per second at the wall. Score = health x speed x sqrt(damage), with one red troop = .25 (health was halved twice, so score was too)
 const EN={grunt:['red troops',5.4,3,.25],runner:['yellow bombers',10.2,8,.5],truck:['troop trucks',10.5,8,2],heli:['choppers',18,14,3.75],tank:['tanks',4.2,18,6.25],heavy:['heavy tanks',3,28,8.75],boss:['war machines',2.7,40,12.5],ali:['Alligators',14.4,22,10],panzer:['Panzers',1.89,60,27]};
-const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2},ali:{r:15,air:1,stop:[280,350],cd:1.6},panzer:{r:23,stop:[190,215],cd:2.6}};
+const EX={grunt:{r:7,stop:[34,78],cd:1.1},runner:{r:6,stop:[3,3],boom:50},truck:{r:12,stop:[95,120],cd:.7},heli:{r:13,air:1,stop:[60,110],cd:.4},tank:{r:14,stop:[110,165],cd:2.4},heavy:{r:17,stop:[120,160],cd:2.2},boss:{r:21,stop:[130,130],cd:2},ali:{r:15,air:1,stop:[190,206],cd:1.6},panzer:{r:23,stop:[190,215],cd:2.6}};
 const E={},UNIT=10*3.6*Math.sqrt(3);for(const k in EN){const[n,v,d,sc]=EN[k],x=EX[k];E[k]={n,hp:{grunt:22,runner:16,truck:100,heli:165,tank:700,heavy:1750,boss:3250,ali:450,panzer:7500}[k],sp:v*YD,ar:0,dmg:x.boom||d*x.cd,score:sc,...x}}
 const PERK={cash:{n:'War chest',d:'+$50 starting cash'},dmg:{n:'Better ammo',d:'+5% damage for all troops'},pay:{n:'Hazard pay',d:'+5% chance a kill pays double'},life:{n:'Thicker walls',d:'+15% wall health'}};
 const PCOST=[10,20,40,75],WIN=100,SUP=[0,25,40,55,70,85],SUPC=[150,250,400,600,850];
@@ -128,7 +128,7 @@ function hitWall(i,d,x,y,big){const w=G.w[i];if(!w||G.over)return;w.hp-=d;w.fl=.
  if(w.hp<=0){w.hp=0;for(let k=0;k<8;k++)boom(WALLX[i]+R(-12,12),18+k*38,R(24,38),R(4,24));shake=14;snd('boom');snd('hit');
   if(i===0)return end(false);
   let back=0;for(const t of G.tw)if(t.wall===i)back+=Math.floor(t.spent*.9);G.tw=G.tw.filter(t=>t.wall!==i);G.cash+=back;G.w[i]=null;view.ruin(i);sel=null;pop(0,0,WNAME[i]+' is down!'+(back?'  +$'+back+' back from your troops':''),0,1);ui()}}
-const wallFor=e=>{if(e.e.air)return 0;for(let i=2;i>0;i--)if(G.w[i]&&e.x>WALLX[i]+8)return i;return 0};
+const wallFor=e=>{for(let i=2;i>0;i--)if(G.w[i]&&e.x>WALLX[i]+8)return i;return 0};
 
 // howitzer special: one shot, one shot, then three in a row
 const magOf=t=>t.s.sp==='how'&&(t.cyc||0)%3===2?3:t.s.mag;
@@ -155,12 +155,12 @@ function update(dt){G_t+=dt;
  if(G.q.length&&G.q.some(q=>q.at<=G_t)){const on={},end=LANE.map(()=>0);for(const e of G.en){on[e.k]=(on[e.k]||0)+1;if(e.ln>=0)end[e.ln]=Math.max(end[e.ln],e.x+LEN(e.k))}
   // vehicles drive in one behind the other: each waits for a lane with room
   G.q=G.q.filter(q=>{if(q.at>G_t||(on[q.t]||0)>=ROOM[q.t])return true;const e=E[q.t];if(e.r>9&&!e.air){const free=LANE.map((_,l)=>l).filter(l=>end[l]+LEN(q.t)-64<=W+(q.t==='panzer'?100:75));if(!free.length)return true;const l=free[Math.floor(Math.random()*free.length)];const X0=W+(q.t==='panzer'?100:75);spawn(q,X0,LANE[l]*H,l);end[l]=X0+LEN(q.t)}else spawn(q);on[q.t]=(on[q.t]||0)+1;return false})}
- for(const e of G.en){if(e.dead)continue;if(e.slow>0)e.slow-=dt;e.fl-=dt;const i=wallFor(e),wx=WALLX[i]+31,dist=e.x-wx;let go=dist>e.stop;
+ for(const e of G.en){if(e.dead)continue;if(e.slow>0)e.slow-=dt;e.fl-=dt;const i=wallFor(e),wx=WALLX[i]+31,dist=e.x-wx,stop=Math.min(e.stop,W-35-wx);let go=dist>stop;
   if(e.ln>=0&&go)for(const o of G.en)if(o!==e&&!o.dead&&o.ln===e.ln&&e.x>o.x&&e.x-o.x<(e.k==='panzer'||o.k==='panzer'?108:e.k==='boss'||o.k==='boss'?96:62)){go=!!o.mov&&e.e.sp<=o.e.sp;break}
   e.mov=go?1:0;
   if(go){const v=spd(e)*dt;e.x-=v;e.d+=v;if(e.e.r<9){const s=Math.sin(e.d*.05+e.ph)*.22;e.y=Math.min(H-14,Math.max(14,e.y+s*v));e.a=Math.PI-s*.8}}
-  if(dist>e.stop+(e.ln>=0?75:4))continue;
-  if(e.k==='runner'){if(dist<=e.stop+1){boom(e.x-3,e.y,26,8);snd('boom');shake=Math.max(shake,3);hitWall(i,e.e.dmg);kill(e,null,1)}continue}
+  if(dist>stop+(e.ln>=0?75:4))continue;
+  if(e.k==='runner'){if(dist<=stop+1){boom(e.x-3,e.y,26,8);snd('boom');shake=Math.max(shake,3);hitWall(i,e.e.dmg);kill(e,null,1)}continue}
   if(e.k==='truck'&&!e.un&&!go){e.un=1;const n=2;G.live[e.w]+=n;for(let k=0;k<n;k++)spawn({t:'grunt',w:e.w},e.x+R(8,24),Math.max(14,Math.min(H-14,e.y+(k%2?1:-1)*R(12,24))));dust(e.x+10,e.y,3)}
   if(jammed(e))continue;
   e.acd-=dt;if(e.acd<=0&&e.x<W-8){e.acd+=e.e.cd*R(.85,1.15);const big=e.k==='tank'||e.k==='heavy'||e.k==='boss'||e.k==='panzer',h0=e.e.air?view.HA-4:big?(e.k==='panzer'?36:e.k==='boss'?35:23):11,ml=big?(e.k==='panzer'?80:e.k==='boss'?61:38):e.e.air?27:10,ty=e.y+R(-16,16),hh=R(8,WH);
@@ -316,7 +316,7 @@ function panel(){$('side').style.display='none';$('buy').style.display='none';co
   P.append(btn('sell','Sell<small>+$'+sellFor(t)+'</small>',()=>sell(t)));return}
  if(sel&&sel.wall!=null){const i=sel.wall,w=G.w[i];if(!w){P.append(info(WNAME[i],'12 more spaces for troops, closer to the fight. The enemy has to break it first.'),btn('opt'+no(WCOST[i]),'<strong>Build wall <b>$'+WCOST[i]+'</b></strong>'+wmax(G.w[0].lv)+' health',()=>buildWall(i)));return}
   P.append(info(WNAME[i],WLN[w.lv]+'<br>'+Math.ceil(w.hp)+' / '+wmax(w.lv)+' health'));if(w.lv<3)P.append(btn('opt'+no(WUP[w.lv]),'<strong>'+WLN[w.lv+1]+' <b>$'+WUP[w.lv]+'</b></strong>'+'All walls: '+wmax(w.lv+1)+' health',()=>upWall()));const c=repCost(i);P.append(btn('opt'+(c?'':' no'),'<strong>Repair <b>'+(c?'$'+c:'')+'</b></strong>'+(c?'Back to full health':'No damage'),()=>repair([i])));return}
- const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next'+(wv.hp>=1.05?' (health ×'+wv.hp.toFixed(1)+')':'')+': '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),wv.rush?'An assault: fast attacks for a full minute, with Panzers rolling in behind them.':has('ali')?'Alligators are armored choppers. They fly over your front walls and take far more hits.':has('panzer')?'Panzers are their best tanks. Slow, but very hard to stop.':has('boss')?'The big one. Everything you have, on it.':has('heli')?'Choppers are fast and fly right over your front walls.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
+ const wv=waveOf(G.wave+1),has=k=>wv.some(q=>q.t===k);P.append(info('Next'+(wv.hp>=1.05?' (health ×'+wv.hp.toFixed(1)+')':'')+': '+wv.map(q=>q.n+' '+(q.n===1?E[q.t].n.replace(/s$/,''):E[q.t].n)).join(', '),wv.rush?'An assault: fast attacks for a full minute, with Panzers rolling in behind them.':has('ali')?'Alligators are armored choppers. They fire missiles at your front wall and take far more hits.':has('panzer')?'Panzers are their best tanks. Slow, but very hard to stop.':has('boss')?'The big one. Everything you have, on it.':has('heli')?'Choppers are fast and go straight for your front wall.':has('tank')?'Slow, but it takes a lot of hits.':has('truck')?'Stop trucks before they unload.':has('runner')?'Bombers blow up on your wall.':'Tap a spot on the wall to place troops.'));
  const c=repAll();if(c)P.append(btn('opt sm','<strong>Repair <b>$'+c+'</b></strong>All walls',()=>repair([0,1,2])));
  if(G.w[0].lv<3){const l=G.w[0].lv;P.append(btn('opt sm'+no(WUP[l]),'<strong>Walls <b>$'+WUP[l]+'</b></strong>'+WLN[l+1]+', '+wmax(l+1),()=>upWall()))}
  if(G.sup<5)P.append(btn('opt sm'+no(SUPC[G.sup]),'<strong>Supply <b>$'+SUPC[G.sup]+'</b></strong>+$'+SUP[G.sup+1]+' a wave'+(G.sup?', now $'+SUP[G.sup]:''),supply))}
