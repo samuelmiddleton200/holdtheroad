@@ -45,8 +45,10 @@ const PERK={cash:{n:'War chest',d:'+$50 starting cash'},dmg:{n:'Better ammo',d:'
 const PCOST=[10,20,40,75],WIN=100,SUP=[0,25,40,55,70,85],SUPC=[150,250,400,600,850];
 const BUD=[8,10,13,16,20,25,31,39,50,63,75,89,107,126,148,173,204,236,267,295,324,351,383,421,470,527,594,662,730,792,849,906,967,1037,1123,1220,1328,1444,1564,1683,1801,1921,2039,2155,2276,2407,2554,2717,2898,3097,3316,3542,3783,4034,4292,4560,4836,5120,5411,5711,6021,6342,6677,7022,7397,7782,8198,8634,9093,9582,10084,10600,11126,11653,12188,12736,13306,13899,14507,15137,15782,16445,17124,17821,18541,19278,20018,20748,21436,22088,22681,23242,23784,24308,24828,25367,25904,26459,27020,27580,28159,28744,29339,29942,30563,31184,31811,32458,33104,33768,34432,35114,35806,36508,37218,37939,38669,39408,40157,40915,41697,42476,43279,44077,44901,45735,46581,47437,48304,49183,50074,50975,51905,52831,53786,54737,55719,56714,57721,58743,59780,60832,61897,62979,64096,65209,66359,67507,68691,69895,71119,72361,73624,74909,76236,77565,78916,80314,81739,83189,84645,86151,87687,89277,90877,92510,94202,95907,97675,99483,101333,103226,105165,107152,109189,111278,113450,115650,117940,120293,122712,125200,127761,130397,133145,135945,138864,141843,144951,148160,151476,154902,158446,162148,165942,169908,173978,178234,182646,187221],budget=w=>.25*(w<=200?BUD[w-1]:Math.round(BUD[199]*Math.pow(1.03,w-200)));
 const income=w=>100+w;
-// set prices: what each enemy pays when killed, in every round. The first 10 rounds pay $20 extra for clearing them
+// set prices: what each enemy pays when killed, up to round 40. The first 10 rounds pay $20 extra for clearing them
 const PAY={grunt:1,runner:2,truck:3,heli:5,tank:10,heavy:20,boss:35,ali:15,panzer:60};
+// after round 40 each kill pays a little less, so money stops running away: 80% at 45, half at 60, a third at 80
+const payAt=w=>w<=40?1:1/(1+(w-40)*.05);
 const FROM={grunt:1,runner:3,truck:6,heli:10,tank:15,heavy:28,boss:40,ali:60,panzer:55},CAP={grunt:130,runner:110,truck:45,heli:30,tank:45,heavy:30,boss:19,ali:14,panzer:8};
 // opening rounds, plus the first look at each new troop (that troop and a few reds, nothing else)
 const SET={1:{grunt:8},2:{grunt:11},3:{runner:4,grunt:4},4:{grunt:16},5:{runner:9},6:{truck:2,grunt:6},7:{grunt:22,runner:4},8:{truck:4},9:{runner:16,grunt:8},10:{heli:2,grunt:12},11:{grunt:42},12:{truck:7,runner:6},13:{heli:4},14:{runner:34},15:{tank:2,grunt:15},16:{truck:12,grunt:20},17:{tank:5},28:{heavy:4,grunt:30},29:{runner:60,heli:8},30:{heavy:9},40:{boss:4,grunt:40},41:{truck:32,runner:30},42:{boss:9},55:{panzer:2,grunt:40},58:{panzer:2},60:{panzer:1,ali:5}};
@@ -79,7 +81,12 @@ function waveOf(w){const key=w>100?w+'/'+RSEED:w;if(memo[key])return memo[key];i
  // enemy health is the same in every round, forever (user's rule): o.hp stays 1
  // later rounds get harder by sending more of the same mix: up to 5x as many by round 100
  const more=w>100?5+(w-100)*.03:1+4*Math.max(0,w-15)/85,x=w===55||w===60?1:Math.max(1,Math.min(more,S/tot,900/U)),len=Math.min(19,6+U*.13+Math.min(5,w*.1))*Math.sqrt(x),at={grunt:0,runner:2,truck:1.5,heli:3,tank:.5,heavy:1,boss:1.5,ali:4,panzer:0},one=Object.keys(n).length===1;
- const o=K.filter(k=>n[k]).map(k=>({t:k,n:Math.round(n[k]*x),gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/Math.round(n[k]*x)),at:one?0:at[k]}));o.n=n;o.id=id;o.hp=1;o.x=x;o.tot=tot;return memo[key]=o}
+ const o=K.filter(k=>n[k]).map(k=>({t:k,n:Math.round(n[k]*x),gap:Math.min(k==='grunt'||k==='runner'?.8:2.6,len/Math.round(n[k]*x)),at:one?0:at[k]}));
+ // no free rounds after 42: a round with too little armor brings heavy tanks or war machines along
+ if(w>42&&w!==55&&w!==58&&w!==60){const want=ARMOR(w),hp=o.reduce((a,g)=>a+g.n*E[g.t].hp,0),k=(w>>1)%2?'boss':'heavy',add=Math.round((want-hp)/E[k].hp);
+  if(add>0){const g=o.find(g=>g.t===k);if(g){g.n+=add;g.gap=Math.min(2.6,len/g.n)}else o.push({t:k,n:add,gap:Math.min(2.6,len/add),at:1})}}
+ o.n=n;o.id=id;o.hp=1;o.x=x;o.tot=tot;return memo[key]=o}
+const ARMOR=w=>w<=60?55e3+(w-43)*4000:123e3+(w-60)*6000;
 /* ---------- state ---------- */
 const KEY='holdtheroad5';
 let meta={medals:0,best:0,perk:{cash:0,dmg:0,pay:0,life:0},mute:0,won:0},G=null,sel=null,speed=1,paused=true,time=0,G_t=0;
@@ -111,7 +118,7 @@ function upWall(){const l=G.w[0].lv;if(l>2||!pay(WUP[l]))return;G.w.forEach((w,i
 function repair(l){let any=0;for(const i of l){let c=repCost(i);if(!c)continue;const w=G.w[i];if(c>G.cash){const f=G.cash/c;w.hp+=(wmax(w.lv)-w.hp)*f;G.cash=0}else{G.cash-=c;w.hp=wmax(w.lv)}any=1}snd(any?'build':'no');save();ui()}
 function supply(){if(G.sup>4||!pay(SUPC[G.sup]))return;G.sup++;snd('up');pop(30,H*.8,'Supply line '+G.sup,24);save();ui()}
 function nextWave(){if(G.over)return;takeSnap();for(const t of G.tw){t.mag=magOf(t);t.cd=0;t.cd2=0;t.idle=0;t.used=0}G.wave++;G.next=-1;const w=G.wave;let n=0;
- for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+inAt(g,i),w,pv:PAY[g.t]});n++}G.q.sort((a,b)=>a.at-b.at);G.live[w]=n;pop(0,0,(waveOf(w).rush?'Assault! ':w===60?'Alligators! ':waveOf(w).some(q=>q.t==='panzer')?'Panzers! ':w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
+ for(const g of waveOf(w))for(let i=0;i<g.n;i++){G.q.push({t:g.t,at:G_t+inAt(g,i),w,pv:PAY[g.t]*payAt(w)});n++}G.q.sort((a,b)=>a.at-b.at);G.live[w]=n;pop(0,0,(waveOf(w).rush?'Assault! ':w===60?'Alligators! ':waveOf(w).some(q=>q.t==='panzer')?'Panzers! ':w>=40&&w%10===0?'War machines! ':'')+'Wave '+w,0,1);snd('horn');sig=''}
 function spawn(q,x,y,lane){const e=E[q.t],hp=e.hp*waveOf(q.w).hp,veh=e.r>9&&!e.air,ln=lane!=null?lane:Math.floor(R(0,LANE.length));
  const o={k:q.t,e,w:q.w,pv:q.pv||0,hp,max:hp,x:x||W+R(45,75),y:y!=null?y:veh?LANE[ln]*H:R(20,H-20),ln:veh?ln:-1,a:Math.PI,d:R(0,20),ph:R(0,6),slow:0,fl:0,stop:R(...e.stop),acd:R(.2,1),mov:1};G.en.push(o);return o}
 function gone(e){G.live[e.w]--;if(G.live[e.w]<=0){delete G.live[e.w];cleared(e.w)}}
