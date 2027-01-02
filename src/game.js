@@ -5,7 +5,7 @@ const WALLX=[100,162,224],YD=(W-100)/100,CELLS=12,R5=v=>{const q=v<=50?5:v<=150?
 const WNAME=['Back wall','Middle wall','Front wall'],WCOST=[0,200,350],WHP=[0,520,1150,2300],WLN=['','Barrier','Concrete','Steel'],WUP=[0,250,525];
 /* ---------- your elites ---------- */
 const T={
- rifle:{n:'Rifle Squad',size:1,cost:120,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
+ rifle:{n:'Rifle Squad',size:1,cost:120,spc:185,dmg:5,rate:4,mag:30,rel:3,yd:40,air:1,desc:'Four soldiers with rifles. Cheap, easy to fit anywhere, and good against red troops early on.'},
  mg:{n:'.50 Cal',size:1,cost:350,dmg:7,rate:8,mag:100,rel:6,yd:40,air:1,desc:'A heavy machine gun that never lets up for long. Mows down soldiers one after another.'},
  mortar:{n:'Mortar',size:2,cost:200,dmg:120,rate:.5,mag:6,rel:4,yd:70,air:1,arc:1,splash:34,desc:'Lobs shells that blow up whole groups. Slow to fire, so it is best when enemies bunch up.'},
  sniper:{n:'Sniper',size:1,cost:650,up:.5,dmg:90,rate:.5,mag:5,rel:4,yd:90,air:1,pierce:1,desc:'Slow, careful shots from very far away. Hits hard for something so small.'},
@@ -103,7 +103,7 @@ function newRun(f){RSEED=f&&f.seed||1+Math.floor(Math.random()*99999);G={next:-1
  parts=[];tracers=[];pops=[];shells=[];fires=[];falls=[];sel=null;view.clear();view.resetRuins();restat();takeSnap();ui()}
 function stat(type,lv){const b=T[type],s={dmg:b.dmg,rate:b.rate,mag:b.mag,rel:b.rel,range:b.yd*YD,splash:b.splash||0,air:b.air,pierce:b.pierce};if(lv>1)s.dmg*=1.3;if(lv>2)s.rel*=.7;if(lv>3)s.dmg*=1.4;if(lv>4){if(b.yd>=90)s.dmg*=1.3;else s.range*=1.2}if(lv>5){s.sp=type;if(type==='mortar')s.splash*=2;if(type==='tank'){s.splash*=3}if(type==='sniper')s.dmg*=2;if(type==='gat')s.mag=Infinity}s.n=Math.max(1,Math.ceil(s.rate/9));return s}
 function restat(){for(const t of G.tw){t.s=stat(t.type,t.lv,t.br);t.s.dmg*=1+meta.perk.dmg*.05}}
-const upCost=t=>R5(T[t.type].cost*(T[t.type].up||1)*(UPC[t.lv]||99)),sellFor=t=>R5(t.spent*.7);
+const upCost=t=>t.lv===5&&T[t.type].spc||R5(T[t.type].cost*(T[t.type].up||1)*(UPC[t.lv]||99)),sellFor=t=>R5(t.spent*.7);
 const busy=()=>G.en.length||G.q.length;
 const repCost=i=>{const w=G.w[i];const m=w?(wmax(w.lv)-w.hp)*[0,.18,.12,.08][w.lv]:0;return m>1?Math.max(5,R5(m)):0},repAll=()=>repCost(0)+repCost(1)+repCost(2);
 const save=()=>{if((!G.wave||G.hold)&&!busy())takeSnap()};
