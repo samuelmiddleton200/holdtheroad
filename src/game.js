@@ -19,7 +19,7 @@ const T={
  heli:{n:'Apache',size:4,cost:2000,dmg:45,rate:10,mag:120,rel:3,yd:90,air:1,pierce:1,desc:'A helicopter that hovers over your wall and rarely stops firing. Strong against everything.'}
 };
 /* ---------- upgrades: 4 stars, then a Purple Heart that gives each troop its own special ---------- */
-const MAXLV=6,UPC=[0,.3,.4,.6,.8,1.5];
+const MAXLV=6,UPC=[0,.4,.55,.7,.85,2];
 const SPEC={
  rifle:['Engineers','Repairs its wall by 2% every second while a round is going.'],
  mortar:['Mega Bomb','Every shell blows up an area twice as wide.'],
